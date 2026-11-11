@@ -86,12 +86,12 @@ header.site{position:sticky;top:0;z-index:50;background:rgba(251,246,234,.86);ba
 .hero-stats b{display:block;font-family:var(--display);font-weight:400;font-size:2.1rem;line-height:1;color:var(--lime)}
 .hero-stats span{font-size:.8rem;color:rgba(255,255,255,.65);font-weight:600;letter-spacing:.04em}
 
-.hero-art{position:relative;justify-self:end;width:100%;max-width:500px}
-.frame{border-radius:260px 260px 28px 28px;overflow:hidden;aspect-ratio:850/960;position:relative;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);color:#fff}
+.hero-art{position:relative;justify-self:end;width:100%;max-width:580px}
+.frame{border-radius:300px 300px 28px 28px;overflow:hidden;aspect-ratio:1300/1218;position:relative;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);color:#fff}
 .frame img{width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:transform 1.2s}
 .hero-art:hover .frame img{transform:scale(1.08)}
-.frame::after{content:"";position:absolute;inset:12px;border:2px dashed rgba(255,255,255,.55);border-radius:250px 250px 18px 18px;pointer-events:none}
-.badge-spin{position:absolute;left:-46px;top:38%;width:132px;height:132px;border-radius:50%;background:var(--lime);color:var(--forest);display:grid;place-items:center;box-shadow:0 16px 40px -12px rgba(0,0,0,.5)}
+.frame::after{content:"";position:absolute;inset:12px;border:2px dashed rgba(255,255,255,.55);border-radius:290px 290px 18px 18px;pointer-events:none}
+.badge-spin{position:absolute;left:-46px;bottom:40px;width:132px;height:132px;border-radius:50%;background:var(--lime);color:var(--forest);display:grid;place-items:center;box-shadow:0 16px 40px -12px rgba(0,0,0,.5)}
 .badge-spin svg.ring{position:absolute;inset:0;animation:spin 18s linear infinite}
 .badge-spin .core{font-family:var(--display);font-size:1.6rem;line-height:1}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -263,7 +263,7 @@ footer ul a:hover{color:var(--lime)}
   .drawer a{font-family:var(--display);font-size:2.4rem;text-transform:uppercase}
   .drawer .close{position:absolute;top:20px;right:20px;color:#fff}
   .hero-grid{grid-template-columns:1fr;padding:56px 0 70px;gap:56px}
-  .hero-art{justify-self:center;max-width:420px}
+  .hero-art{justify-self:center;max-width:520px}
   .craft-grid{grid-template-columns:1fr}
   .custom-grid{grid-template-columns:1fr;gap:48px}
   .stories-card{grid-template-columns:1fr;text-align:left;padding:44px 32px;gap:22px}
@@ -358,7 +358,7 @@ footer ul a:hover{color:var(--lime)}
       </div>
     </div>
     <div class="hero-art reveal">
-      <div class="frame"><img src="assets/hero.webp" alt="Smiling woman holding up colorful Prideful Patchez embroidered patches" width="850" height="960"></div>
+      <div class="frame"><img src="assets/hero.webp" alt="Smiling woman holding up colorful Prideful Patchez embroidered patches" width="1300" height="1218"></div>
       <div class="badge-spin" aria-hidden="true">
         <svg class="ring" viewBox="0 0 132 132"><defs><path id="circ" d="M66,66 m-50,0 a50,50 0 1,1 100,0 a50,50 0 1,1 -100,0"/></defs><text font-family="Manrope" font-weight="800" font-size="11.5" letter-spacing="3.2" fill="#0d3a20"><textPath href="#circ">PATCHES · PEOPLE · PERSONALITY ·</textPath></text></svg>
         <span class="core">EST.<br>OAK</span>
