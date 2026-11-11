@@ -5,3 +5,4 @@ coverage
 pnpm-lock.yaml
 services/transcribe/.venv
 storage
+packages/db/migrations/meta

@@ -22,7 +22,10 @@
     "infra:down": "docker compose --env-file .env -f infra/docker-compose.yml down",
     "infra:config": "docker compose -f infra/docker-compose.yml config --quiet",
     "test:py": "cd services/transcribe && .venv/bin/pytest -q",
-    "lint:py": "cd services/transcribe && .venv/bin/ruff check . && .venv/bin/ruff format --check . && .venv/bin/mypy"
+    "lint:py": "cd services/transcribe && .venv/bin/ruff check . && .venv/bin/ruff format --check . && .venv/bin/mypy",
+    "db:migrate": "pnpm --filter @ards/db db:migrate",
+    "db:generate": "pnpm --filter @ards/db db:generate",
+    "check:files": "./scripts/check-no-large-files.sh"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
