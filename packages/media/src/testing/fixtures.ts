@@ -232,13 +232,15 @@ export type FixtureName = keyof typeof FIXTURES;
 /** Generates all fixtures into `dir` (skips ones that already exist). */
 export async function generateFixtures(
   dir: string,
-  ffmpeg = "ffmpeg",
+  options: { ffmpeg?: string; only?: FixtureName[] } = {},
 ): Promise<Record<FixtureName, string>> {
+  const ffmpeg = options.ffmpeg ?? "ffmpeg";
   await fs.mkdir(dir, { recursive: true });
   const tmp = await fs.mkdtemp(path.join(dir, ".tmp-"));
   const out = {} as Record<FixtureName, string>;
   try {
     for (const [name, spec] of Object.entries(FIXTURES) as [FixtureName, FixtureSpec][]) {
+      if (options.only && !options.only.includes(name)) continue;
       const file = path.join(dir, name);
       out[name] = file;
       try {

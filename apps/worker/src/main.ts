@@ -1,42 +1,45 @@
-/* eslint-disable no-console -- structured logging is added in Phase 1 */
-import { createPlanner } from "@ards/ai";
-import { loadConfig } from "@ards/config";
-import { Worker } from "bullmq";
+import { loadConfig, redactConfig, resolveFromRoot } from "@ards/config";
+import { createDb } from "@ards/db";
+import { createStorage } from "@ards/storage";
 import { checkFfmpeg } from "./ffmpeg.ts";
-import { QUEUES, redisConnection } from "./queues.ts";
+import { createLogger } from "./logger.ts";
+import { createIngestWorker } from "./worker.ts";
 
 const config = loadConfig();
+const logger = createLogger(config.LOG_LEVEL);
+logger.info({ config: redactConfig(config) }, "starting ards-worker");
 
 const caps = await checkFfmpeg(config.FFMPEG_PATH);
 if (!caps.ok) {
-  console.error("FFmpeg is missing required capabilities", caps);
+  logger.fatal({ caps }, "FFmpeg is missing required capabilities");
   process.exit(1);
 }
-const planner = createPlanner({
-  provider: config.AI_PROVIDER,
-  apiKey: config.ANTHROPIC_API_KEY,
-  model: config.ANTHROPIC_MODEL,
+
+const { db, close } = createDb(config.DATABASE_URL, { max: 4 });
+const storage = createStorage({
+  ...config,
+  STORAGE_LOCAL_DIR: resolveFromRoot(config.STORAGE_LOCAL_DIR),
 });
-console.log(`ards-worker: ffmpeg ${caps.version}, planner=${planner.name}`);
-
-const connection = redisConnection(config.REDIS_URL);
-
-// Phase 0: processors are placeholders that fail loudly until implemented.
-const workers = Object.values(QUEUES).map(
-  (name) =>
-    new Worker(
-      name,
-      async (job) => {
-        throw new Error(`No processor for ${name} job ${job.id} yet (Phase 1+)`);
-      },
-      { connection, concurrency: 1 },
-    ),
+const ingest = createIngestWorker(
+  { db, storage, config, logger },
+  { redisUrl: config.REDIS_URL, concurrency: config.INGEST_CONCURRENCY },
+);
+logger.info(
+  { ffmpeg: caps.version, storage: storage.driver, concurrency: config.INGEST_CONCURRENCY },
+  "worker listening for ingest jobs",
 );
 
-console.log(`ards-worker: listening on ${workers.length} queues`);
-
+let stopping = false;
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.on(signal, () => {
-    void Promise.all(workers.map((w) => w.close())).then(() => process.exit(0));
+    if (stopping) return;
+    stopping = true;
+    logger.info("shutting down (finishing current job)");
+    // Don't hang forever if Redis is unreachable during shutdown.
+    setTimeout(() => process.exit(1), 30_000).unref();
+    void ingest
+      .close()
+      .then(close)
+      .then(() => process.exit(0));
   });
 }

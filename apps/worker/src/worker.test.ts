@@ -1,21 +1,23 @@
 import { describe, expect, it } from "vitest";
 import { checkFfmpeg, parseListing, parseVersion } from "./ffmpeg.ts";
-import { PIPELINE, QUEUES, redisConnection } from "./queues.ts";
+import { throttledErrorLogger } from "./logger.ts";
 
-describe("queues", () => {
-  it("defines a queue for every pipeline stage", () => {
-    for (const stage of PIPELINE) expect(QUEUES[stage]).toBeTruthy();
-  });
-
-  it("parses Redis URLs", () => {
-    expect(redisConnection("redis://localhost:6379")).toEqual({ host: "localhost", port: 6379 });
-    expect(redisConnection("redis://:p%40ss@redis:6380/2")).toEqual({
-      host: "redis",
-      port: 6380,
-      password: "p@ss",
-      db: 2,
-    });
-    expect(() => redisConnection("http://x")).toThrow(/protocol/);
+describe("throttledErrorLogger", () => {
+  it("logs the first error, then at most once per interval with a suppressed count", () => {
+    let t = 0;
+    const calls: number[] = [];
+    const log = throttledErrorLogger(
+      (_e, suppressed) => calls.push(suppressed),
+      1000,
+      () => t,
+    );
+    for (let i = 0; i < 500; i++) {
+      t += 10; // 500 errors over 5 seconds, like a reconnect loop
+      log(new Error("ECONNREFUSED"));
+    }
+    expect(calls.length).toBe(5);
+    expect(calls[0]).toBe(0);
+    expect(calls[1]).toBe(99);
   });
 });
 

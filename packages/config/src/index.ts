@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { z } from "zod";
 
 /**
@@ -19,6 +21,32 @@ export const configSchema = z
       .string()
       .default("postgres://ards:change-me-local-only@localhost:5432/ards_video"),
     REDIS_URL: z.string().default("redis://localhost:6379"),
+
+    /** Shared access token for the dev environment. Never sent to the browser. */
+    ADMIN_TOKEN: optionalString,
+
+    /** Upload/ingest limits (defaults: 4 GiB, 30 minutes). */
+    MAX_UPLOAD_BYTES: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(4 * 1024 ** 3),
+    MAX_DURATION_SEC: z.coerce
+      .number()
+      .positive()
+      .default(30 * 60),
+    ALLOWED_VIDEO_CODECS: z
+      .string()
+      .default("h264,hevc,vp8,vp9,av1")
+      .transform((v) =>
+        v
+          .split(",")
+          .map((c) => c.trim().toLowerCase())
+          .filter(Boolean),
+      ),
+    INGEST_CONCURRENCY: z.coerce.number().int().min(1).max(16).default(1),
+    /** Where in-progress resumable uploads are kept (same disk as local storage). */
+    UPLOAD_TMP_DIR: z.string().default("./storage/.uploads"),
 
     STORAGE_DRIVER: z.enum(["local", "s3"]).default("local"),
     STORAGE_LOCAL_DIR: z.string().default("./storage"),
@@ -43,6 +71,13 @@ export const configSchema = z
         code: "custom",
         path: ["ANTHROPIC_API_KEY"],
         message: "ANTHROPIC_API_KEY is required when AI_PROVIDER=anthropic",
+      });
+    }
+    if (cfg.ADMIN_TOKEN !== undefined && cfg.ADMIN_TOKEN.length < 32) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["ADMIN_TOKEN"],
+        message: "ADMIN_TOKEN must be at least 32 characters (generate: openssl rand -hex 32)",
       });
     }
     if (cfg.STORAGE_DRIVER === "s3" && (!cfg.S3_ACCESS_KEY || !cfg.S3_SECRET_KEY)) {
@@ -75,6 +110,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
 
 const SECRET_KEYS = new Set<keyof AppConfig>([
   "ANTHROPIC_API_KEY",
+  "ADMIN_TOKEN",
   "S3_ACCESS_KEY",
   "S3_SECRET_KEY",
 ]);
@@ -92,4 +128,20 @@ export function redactConfig(config: AppConfig): Record<string, unknown> {
     }
   }
   return out;
+}
+
+/** Repository root (directory containing pnpm-workspace.yaml), or cwd if not found. */
+export function findWorkspaceRoot(start = process.cwd()): string {
+  let dir = path.resolve(start);
+  for (;;) {
+    if (existsSync(path.join(dir, "pnpm-workspace.yaml"))) return dir;
+    const parent = path.dirname(dir);
+    if (parent === dir) return path.resolve(start);
+    dir = parent;
+  }
+}
+
+/** Resolves relative paths against the repository root, so apps agree on locations. */
+export function resolveFromRoot(p: string): string {
+  return path.isAbsolute(p) ? p : path.resolve(findWorkspaceRoot(), p);
 }

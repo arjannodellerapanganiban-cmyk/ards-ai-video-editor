@@ -4,16 +4,20 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/main.ts",
-    "start": "tsx src/main.ts",
-    "check:ffmpeg": "tsx src/check-ffmpeg.ts",
+    "dev": "tsx watch --env-file-if-exists=../../.env src/main.ts",
+    "start": "tsx --env-file-if-exists=../../.env src/main.ts",
+    "check:ffmpeg": "tsx --env-file-if-exists=../../.env src/check-ffmpeg.ts",
+    "samples:report": "tsx --env-file-if-exists=../../.env src/samples-report.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },
   "dependencies": {
-    "@ards/ai": "workspace:*",
     "@ards/config": "workspace:*",
-    "@ards/timeline": "workspace:*",
-    "bullmq": "^6.7.3"
+    "@ards/db": "workspace:*",
+    "@ards/jobs": "workspace:*",
+    "@ards/media": "workspace:*",
+    "@ards/storage": "workspace:*",
+    "bullmq": "^6.7.3",
+    "pino": "^10.4.0"
   }
 }

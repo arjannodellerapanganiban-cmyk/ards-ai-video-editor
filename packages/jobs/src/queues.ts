@@ -30,3 +30,14 @@ export function redisConnection(url: string): {
     ...(db !== undefined && !Number.isNaN(db) ? { db } : {}),
   };
 }
+
+export interface IngestJobData {
+  assetId: string;
+}
+
+export const INGEST_JOB_OPTIONS = {
+  attempts: 3,
+  backoff: { type: "exponential", delay: 10_000 },
+  removeOnComplete: { count: 1000 },
+  removeOnFail: { count: 5000 },
+} as const;

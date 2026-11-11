@@ -25,7 +25,8 @@
     "lint:py": "cd services/transcribe && .venv/bin/ruff check . && .venv/bin/ruff format --check . && .venv/bin/mypy",
     "db:migrate": "pnpm --filter @ards/db db:migrate",
     "db:generate": "pnpm --filter @ards/db db:generate",
-    "check:files": "./scripts/check-no-large-files.sh"
+    "check:files": "./scripts/check-no-large-files.sh",
+    "samples:report": "pnpm --filter @ards/worker samples:report"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
