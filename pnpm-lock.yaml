@@ -122,6 +122,8 @@ importers:
         specifier: ^0.31.11
         version: 0.31.11
 
+  packages/media: {}
+
   packages/storage:
     dependencies:
       '@aws-sdk/client-s3':
