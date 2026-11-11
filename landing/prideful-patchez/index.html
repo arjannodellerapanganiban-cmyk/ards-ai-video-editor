@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prideful Patchez — Wear Your Pride</title>
+<meta name="description" content="Custom embroidered, chenille and rhinestone patches celebrating culture, identity and self-expression. Made in Oakland, CA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,400;1,9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --forest:#0d3a20; --forest-2:#124a29; --leaf:#1f7a1f; --lime:#7ed957; --lime-2:#a8ec86;
+  --cream:#fbf6ea; --cream-2:#f3ead3; --ink:#111511; --muted:#5d6459; --line:#e4dcc6;
+  --red:#d7263d; --gold:#f2b705; --black:#141414;
+  --radius:22px; --max:1240px;
+  --display:"Anton",Impact,sans-serif; --serif:"Fraunces",Georgia,serif; --sans:"Manrope",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);color:var(--ink);background:var(--cream);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.eyebrow{font-size:.75rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--leaf)}
+.h-display{font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:.92;letter-spacing:.005em}
+.serif-i{font-family:var(--serif);font-style:italic;font-weight:400;text-transform:none;letter-spacing:0}
+/* kente stripe — echoes the logo */
+.stripe{height:6px;background:linear-gradient(90deg,var(--red) 0 25%,var(--gold) 25% 50%,var(--leaf) 50% 75%,var(--black) 75% 100%)}
+/* stitched border motif */
+.stitch{position:relative}
+.stitch::after{content:"";position:absolute;inset:8px;border:2px dashed currentColor;border-radius:calc(var(--radius) - 8px);opacity:.35;pointer-events:none}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:.6em;padding:1em 1.6em;border-radius:999px;font-weight:800;font-size:.92rem;letter-spacing:.04em;text-transform:uppercase;transition:transform .2s,box-shadow .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-lime{background:var(--lime);color:var(--forest);box-shadow:0 10px 30px -10px rgba(126,217,87,.7)}
+.btn-lime:hover{background:var(--lime-2)}
+.btn-ghost{border:2px solid rgba(255,255,255,.35);color:#fff}
+.btn-ghost:hover{border-color:#fff;background:rgba(255,255,255,.06)}
+.btn-dark{background:var(--forest);color:#fff}
+.btn-dark:hover{background:var(--leaf)}
+.btn svg{width:18px;height:18px}
+
+/* announcement */
+.announce{background:var(--forest);color:var(--cream);text-align:center;font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:.7rem 1rem}
+.announce a{color:var(--lime);border-bottom:1px solid currentColor}
+
+/* header */
+header.site{position:sticky;top:0;z-index:50;background:rgba(251,246,234,.86);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:78px;gap:24px}
+.logo img{height:52px;width:auto}
+.nav ul{display:flex;gap:30px;list-style:none;font-weight:600;font-size:.93rem}
+.nav ul a{position:relative;color:#2b2f2a}
+.nav ul a::after{content:"";position:absolute;left:0;right:100%;bottom:-6px;height:2px;background:var(--leaf);transition:right .25s}
+.nav ul a:hover::after{right:0}
+.nav-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;transition:background .2s}
+.icon-btn:hover{background:var(--cream-2)}
+.icon-btn svg{width:21px;height:21px}
+.cart{position:relative}
+.cart-count{position:absolute;top:4px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:.68rem;font-weight:800;display:grid;place-items:center;transition:transform .3s}
+.cart-count.bump{transform:scale(1.4)}
+.menu-btn{display:none}
+
+/* hero */
+.hero{background:var(--forest);color:#fff;position:relative;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;
+  background:radial-gradient(60% 70% at 15% 30%,rgba(126,217,87,.22),transparent 60%),
+             radial-gradient(40% 50% at 90% 90%,rgba(242,183,5,.12),transparent 60%)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.07;
+  background-image:repeating-linear-gradient(45deg,#fff 0 1px,transparent 1px 9px),repeating-linear-gradient(-45deg,#fff 0 1px,transparent 1px 9px)}
+.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:56px;align-items:center;padding:88px 0 96px}
+.proof{display:inline-flex;align-items:center;gap:12px;padding:8px 16px 8px 8px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-size:.85rem;font-weight:600}
+.avatars{display:flex}
+.avatars span{width:28px;height:28px;border-radius:50%;border:2px solid var(--forest);margin-left:-8px;background:var(--c)}
+.avatars span:first-child{margin-left:0}
+.stars{color:var(--gold);letter-spacing:1px}
+.hero h1{font-size:clamp(4rem,9.4vw,8.6rem);margin:28px 0 22px}
+.hero h1 .l2{color:var(--lime);display:block}
+.hero h1 .serif-i{font-size:.5em;color:var(--cream);display:inline-block;transform:translateY(-.35em);margin-right:.15em}
+.hero p.lead{font-size:1.15rem;max-width:30em;color:rgba(255,255,255,.78)}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:14px;margin:34px 0 46px}
+.hero-stats{display:flex;gap:40px;padding-top:28px;border-top:1px solid rgba(255,255,255,.14)}
+.hero-stats b{display:block;font-family:var(--display);font-weight:400;font-size:2.1rem;line-height:1;color:var(--lime)}
+.hero-stats span{font-size:.8rem;color:rgba(255,255,255,.65);font-weight:600;letter-spacing:.04em}
+
+.hero-art{position:relative;justify-self:end;width:100%;max-width:500px}
+.frame{border-radius:260px 260px 28px 28px;overflow:hidden;aspect-ratio:850/960;position:relative;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);color:#fff}
+.frame img{width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:transform 1.2s}
+.hero-art:hover .frame img{transform:scale(1.08)}
+.frame::after{content:"";position:absolute;inset:12px;border:2px dashed rgba(255,255,255,.55);border-radius:250px 250px 18px 18px;pointer-events:none}
+.badge-spin{position:absolute;left:-46px;top:38%;width:132px;height:132px;border-radius:50%;background:var(--lime);color:var(--forest);display:grid;place-items:center;box-shadow:0 16px 40px -12px rgba(0,0,0,.5)}
+.badge-spin svg.ring{position:absolute;inset:0;animation:spin 18s linear infinite}
+.badge-spin .core{font-family:var(--display);font-size:1.6rem;line-height:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.float-card{position:absolute;right:-22px;bottom:46px;background:var(--cream);color:var(--ink);border-radius:18px;padding:14px 18px 14px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 24px 50px -18px rgba(0,0,0,.55);animation:bob 5s ease-in-out infinite}
+.float-card .dot{width:42px;height:42px;border-radius:12px;background:var(--forest);display:grid;place-items:center;color:var(--lime)}
+.float-card b{display:block;font-size:.95rem}
+.float-card small{color:var(--muted);font-weight:600;font-size:.75rem}
+@keyframes bob{50%{transform:translateY(-10px)}}
+
+/* marquee */
+.marquee{background:var(--lime);color:var(--forest);overflow:hidden;white-space:nowrap;border-block:2px solid var(--forest)}
+.marquee-track{display:inline-flex;animation:mq 38s linear infinite;padding:16px 0}
+.marquee span{font-family:var(--display);font-size:1.45rem;text-transform:uppercase;letter-spacing:.02em;padding:0 26px;display:inline-flex;align-items:center;gap:52px}
+.marquee span::after{content:"✦";font-size:1rem}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* sections */
+section{padding:110px 0}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:48px;flex-wrap:wrap}
+.sec-head h2{font-size:clamp(2.6rem,5.4vw,4.4rem);margin-top:12px}
+.sec-head h2 .serif-i{color:var(--leaf)}
+.link-arrow{display:inline-flex;align-items:center;gap:10px;font-weight:800;color:var(--leaf);font-size:.95rem}
+.link-arrow span{width:38px;height:38px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;transition:transform .25s,background .25s,color .25s}
+.link-arrow:hover span{transform:translateX(4px);background:var(--leaf);color:#fff}
+
+/* categories */
+.cats{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+.cat{background:#fff;border-radius:var(--radius);padding:12px 12px 18px;border:1px solid var(--line);transition:transform .3s,box-shadow .3s;color:var(--leaf)}
+.cat:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 26px 50px -24px rgba(13,58,32,.4)}
+.cat .img{border-radius:14px;overflow:hidden;aspect-ratio:1/1}
+.cat img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.cat:hover img{transform:scale(1.08)}
+.cat h3{color:var(--ink);font-size:1rem;font-weight:800;margin:14px 6px 2px}
+.cat p{font-size:.82rem;font-weight:700;margin:0 6px}
+
+/* products */
+.bestsellers{background:#fff;border-block:1px solid var(--line)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{padding:.6em 1.15em;border-radius:999px;border:1.5px solid var(--line);font-weight:700;font-size:.85rem;transition:all .2s}
+.tab:hover{border-color:var(--forest)}
+.tab.active{background:var(--forest);border-color:var(--forest);color:#fff}
+.products{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.product{position:relative;display:flex;flex-direction:column}
+.product .img{position:relative;border-radius:var(--radius);overflow:hidden;aspect-ratio:393/348;background:var(--cream-2)}
+.product .img img{width:100%;height:100%;object-fit:cover;transition:transform .7s}
+.product:hover .img img{transform:scale(1.06)}
+.tag{position:absolute;top:14px;left:14px;background:var(--cream);color:var(--forest);font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:6px 10px;border-radius:999px}
+.tag.hot{background:var(--red);color:#fff}
+.quick{position:absolute;left:14px;right:14px;bottom:14px;opacity:0;transform:translateY(10px);transition:all .3s}
+.product:hover .quick,.product:focus-within .quick{opacity:1;transform:none}
+.quick .btn{width:100%;justify-content:center;background:var(--forest);color:#fff;padding:.9em}
+.quick .btn:hover{background:var(--leaf)}
+.product .meta{padding:16px 4px 0}
+.product .cat-name{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--leaf)}
+.product h3{font-size:1.05rem;font-weight:700;margin:4px 0 6px;line-height:1.3}
+.product .price{font-family:var(--display);font-size:1.35rem;letter-spacing:.02em}
+.product[hidden]{display:none}
+
+/* craft */
+.craft{background:var(--forest);color:#fff;position:relative;overflow:hidden}
+.craft .sec-head h2 .serif-i{color:var(--lime)}
+.craft .eyebrow{color:var(--lime)}
+.craft-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.craft-card{border-radius:var(--radius);padding:38px 32px 34px;background:var(--forest-2);border:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.9);transition:transform .3s,background .3s}
+.craft-card:hover{transform:translateY(-6px);background:#155632}
+.craft-card .num{font-family:var(--display);font-size:4.4rem;line-height:1;color:transparent;-webkit-text-stroke:1.5px var(--lime)}
+.craft-card h3{font-family:var(--display);font-weight:400;font-size:2rem;text-transform:uppercase;margin:18px 0 10px;color:#fff}
+.craft-card p{color:rgba(255,255,255,.7);font-size:.98rem}
+.craft-card ul{list-style:none;margin-top:22px;display:grid;gap:8px;font-size:.88rem;font-weight:600}
+.craft-card li{display:flex;gap:10px;align-items:center}
+.craft-card li::before{content:"";width:14px;height:2px;background:var(--lime)}
+
+/* custom */
+.custom-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:64px;align-items:center}
+.custom h2{font-size:clamp(2.8rem,5.8vw,4.8rem);margin:14px 0 20px}
+.custom h2 .serif-i{color:var(--leaf)}
+.custom .lead{font-size:1.1rem;color:var(--muted);max-width:30em;margin-bottom:34px}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.step{background:#fff;border-radius:var(--radius);padding:30px 26px;border:1px solid var(--line);color:var(--leaf);transition:transform .3s}
+.step:hover{transform:translateY(-4px)}
+.step:nth-child(2),.step:nth-child(4){transform:translateY(34px)}
+.step:nth-child(2):hover,.step:nth-child(4):hover{transform:translateY(30px)}
+.step .ic{width:52px;height:52px;border-radius:15px;background:var(--forest);color:var(--lime);display:grid;place-items:center;margin-bottom:20px}
+.step .ic svg{width:24px;height:24px}
+.step small{font-weight:800;letter-spacing:.14em;font-size:.7rem;text-transform:uppercase}
+.step h3{color:var(--ink);font-size:1.18rem;margin:4px 0 6px}
+.step p{color:var(--muted);font-size:.92rem}
+
+/* perks */
+.perks{padding:0 0 110px}
+.perk-row{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line);border-radius:var(--radius);background:#fff;overflow:hidden}
+.perk{padding:28px 24px;display:flex;gap:14px;align-items:flex-start;border-right:1px solid var(--line)}
+.perk:last-child{border-right:0}
+.perk svg{width:26px;height:26px;color:var(--leaf);flex-shrink:0;margin-top:2px}
+.perk b{display:block;font-size:.95rem}
+.perk span{font-size:.83rem;color:var(--muted)}
+
+/* stories cta */
+.stories{padding:0 0 110px}
+.stories-card{background:var(--cream-2);border-radius:32px;padding:64px;display:grid;grid-template-columns:auto 1fr auto;gap:48px;align-items:center;color:var(--forest)}
+.rating-big{font-family:var(--display);font-size:7rem;line-height:.85;color:var(--forest)}
+.rating-big small{font-size:.35em;color:var(--leaf)}
+.stories-card h3{font-family:var(--serif);font-weight:500;font-size:clamp(1.5rem,2.6vw,2.2rem);line-height:1.2;color:var(--ink)}
+.stories-card h3 em{color:var(--leaf)}
+.stories-card p{color:var(--muted);margin-top:10px;font-weight:600}
+
+/* newsletter */
+.join{background:var(--forest);color:#fff;text-align:center;position:relative;overflow:hidden}
+.join::before{content:"";position:absolute;width:620px;height:620px;border-radius:50%;border:2px dashed rgba(126,217,87,.25);left:50%;top:50%;transform:translate(-50%,-50%)}
+.join::after{content:"";position:absolute;width:900px;height:900px;border-radius:50%;border:1px solid rgba(126,217,87,.12);left:50%;top:50%;transform:translate(-50%,-50%)}
+.join .wrap{position:relative;z-index:1}
+.join h2{font-size:clamp(2.6rem,6vw,5rem);margin:14px auto 18px;max-width:14em}
+.join h2 .serif-i{color:var(--lime)}
+.join p{color:rgba(255,255,255,.72);font-size:1.08rem}
+.join .eyebrow{color:var(--lime)}
+form.sub{display:flex;gap:10px;max-width:520px;margin:36px auto 0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:7px}
+form.sub input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:inherit;padding:0 18px;font-size:1rem}
+form.sub input::placeholder{color:rgba(255,255,255,.5)}
+.form-note{margin-top:14px;font-size:.85rem;min-height:1.4em;color:var(--lime-2) !important;font-weight:700}
+
+/* footer */
+footer{background:var(--ink);color:rgba(255,255,255,.7);padding:80px 0 34px;font-size:.93rem}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.4fr;gap:40px}
+.foot-logo{display:inline-block;background:var(--cream);border-radius:16px;padding:10px 14px;margin-bottom:18px}
+.foot-logo img{height:48px}
+footer h4{color:#fff;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:18px}
+footer ul{list-style:none;display:grid;gap:10px}
+footer ul a:hover{color:var(--lime)}
+.socials{display:flex;gap:10px;margin-top:22px}
+.socials a{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;transition:all .2s}
+.socials a:hover{background:var(--lime);color:var(--forest);border-color:var(--lime)}
+.socials svg{width:17px;height:17px}
+.contact li{display:flex;gap:12px;align-items:flex-start}
+.contact svg{width:18px;height:18px;color:var(--lime);margin-top:3px;flex-shrink:0}
+.contact b{display:block;color:#fff;font-weight:600}
+.foot-bottom{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:60px;padding-top:26px;border-top:1px solid rgba(255,255,255,.1);font-size:.82rem}
+.foot-bottom .pay{display:flex;gap:8px;flex-wrap:wrap}
+.foot-bottom .pay span{border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:3px 8px;font-weight:700;font-size:.72rem;letter-spacing:.05em}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,200%);visibility:hidden;background:var(--forest);color:#fff;padding:14px 20px;border-radius:14px;font-weight:700;font-size:.9rem;display:flex;gap:10px;align-items:center;box-shadow:0 20px 50px -15px rgba(0,0,0,.5);transition:transform .4s cubic-bezier(.2,.9,.3,1.2);z-index:100;max-width:calc(100% - 32px)}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+.toast i{color:var(--lime);font-style:normal}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}.reveal{opacity:1;transform:none}}
+
+/* mobile drawer */
+.drawer{display:none}
+
+/* responsive */
+@media (max-width:1080px){
+  .nav ul{gap:20px;font-size:.88rem}
+  .cats{grid-template-columns:repeat(3,1fr)}
+  .products{grid-template-columns:repeat(2,1fr)}
+  .perk-row{grid-template-columns:repeat(3,1fr)}
+  .perk:nth-child(3){border-right:0}
+  .perk:nth-child(-n+3){border-bottom:1px solid var(--line)}
+  .foot-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:900px){
+  .nav ul{display:none}
+  .menu-btn{display:grid}
+  .drawer{display:block;position:fixed;inset:0;z-index:60;background:var(--forest);color:#fff;padding:24px;transform:translateX(100%);transition:transform .4s}
+  .drawer.open{transform:none}
+  .drawer ul{list-style:none;margin-top:40px;display:grid;gap:6px}
+  .drawer a{font-family:var(--display);font-size:2.4rem;text-transform:uppercase}
+  .drawer .close{position:absolute;top:20px;right:20px;color:#fff}
+  .hero-grid{grid-template-columns:1fr;padding:56px 0 70px;gap:56px}
+  .hero-art{justify-self:center;max-width:420px}
+  .craft-grid{grid-template-columns:1fr}
+  .custom-grid{grid-template-columns:1fr;gap:48px}
+  .stories-card{grid-template-columns:1fr;text-align:left;padding:44px 32px;gap:22px}
+}
+@media (max-width:600px){
+  .wrap{padding:0 16px}
+  section{padding:76px 0}
+  .perks,.stories{padding-bottom:76px}
+  .announce{font-size:.68rem;letter-spacing:.08em}
+  .logo img{height:42px}
+  .nav{height:66px}
+  .hero-stats{gap:22px}
+  .hero-stats b{font-size:1.6rem}
+  .hero-ctas{flex-direction:column}
+  .hero-ctas .btn{justify-content:center}
+  .badge-spin{left:-6px;width:100px;height:100px;top:auto;bottom:18px}
+  .badge-spin .core{font-size:1.25rem}
+  .float-card{right:-6px;bottom:24px;padding:10px 14px 10px 10px}
+  .float-card .dot{width:34px;height:34px}
+  .cats{grid-template-columns:repeat(2,1fr);gap:12px}
+  .products{gap:16px 12px}
+  .product h3{font-size:.92rem}
+  .quick{opacity:1;transform:none;left:8px;right:8px;bottom:8px}
+  .quick .btn{padding:.7em;font-size:.72rem}
+  .steps{grid-template-columns:1fr}
+  .step:nth-child(2),.step:nth-child(4),.step:nth-child(2):hover,.step:nth-child(4):hover{transform:none}
+  .perk-row{grid-template-columns:1fr}
+  .perk{border-right:0;border-bottom:1px solid var(--line)}
+  .perk:last-child{border-bottom:0}
+  .rating-big{font-size:5rem}
+  .foot-grid{grid-template-columns:1fr}
+  form.sub{flex-direction:column;border-radius:22px}
+  form.sub input{padding:12px 14px}
+  form.sub .btn{justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<div class="announce">Free gift with orders over $50* — <a href="#shop">Shop now</a></div>
+<div class="stripe"></div>
+
+<header class="site">
+  <div class="wrap nav">
+    <a href="#" class="logo" aria-label="Prideful Patchez home"><img src="assets/logo.png" alt="Prideful Patchez" width="154" height="90"></a>
+    <ul>
+      <li><a href="#shop">Shop</a></li>
+      <li><a href="#categories">Categories</a></li>
+      <li><a href="#custom">Custom Patches</a></li>
+      <li><a href="#stories">Client Stories</a></li>
+      <li><a href="#craft">Our Craft</a></li>
+      <li><a href="#footer">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="icon-btn" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <button class="icon-btn cart" aria-label="Cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span class="cart-count" id="cartCount">0</span></button>
+      <button class="icon-btn menu-btn" aria-label="Open menu" id="menuOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<nav class="drawer" id="drawer" aria-label="Mobile">
+  <button class="icon-btn close" id="menuClose" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <ul>
+    <li><a href="#shop">Shop</a></li>
+    <li><a href="#categories">Categories</a></li>
+    <li><a href="#custom">Custom</a></li>
+    <li><a href="#stories">Stories</a></li>
+    <li><a href="#craft">Our Craft</a></li>
+    <li><a href="#footer">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" style="padding:0">
+  <div class="wrap hero-grid">
+    <div class="reveal">
+      <div class="proof">
+        <div class="avatars"><span style="--c:#d7263d"></span><span style="--c:#f2b705"></span><span style="--c:#7ed957"></span><span style="--c:#fbf6ea"></span></div>
+        <span><span class="stars">★★★★★</span>&nbsp; 10k+ happy customers</span>
+      </div>
+      <h1 class="h-display"><span class="serif-i">Wear</span>Your <span class="l2">Pride.</span></h1>
+      <p class="lead">Custom embroidered, chenille &amp; rhinestone patches celebrating culture, identity and self-expression — stitched for every story.</p>
+      <div class="hero-ctas">
+        <a href="#shop" class="btn btn-lime">Shop Patches <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a href="#custom" class="btn btn-ghost">Create a Custom Patch</a>
+      </div>
+      <div class="hero-stats">
+        <div><b>1,000+</b><span>Original designs</span></div>
+        <div><b>4.8★</b><span>Average rating</span></div>
+        <div><b>10–15</b><span>Day production</span></div>
+      </div>
+    </div>
+    <div class="hero-art reveal">
+      <div class="frame"><img src="assets/hero.webp" alt="Smiling woman holding up colorful Prideful Patchez embroidered patches" width="850" height="960"></div>
+      <div class="badge-spin" aria-hidden="true">
+        <svg class="ring" viewBox="0 0 132 132"><defs><path id="circ" d="M66,66 m-50,0 a50,50 0 1,1 100,0 a50,50 0 1,1 -100,0"/></defs><text font-family="Manrope" font-weight="800" font-size="11.5" letter-spacing="3.2" fill="#0d3a20"><textPath href="#circ">PATCHES · PEOPLE · PERSONALITY ·</textPath></text></svg>
+        <span class="core">EST.<br>OAK</span>
+      </div>
+      <div class="float-card">
+        <div class="dot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></div>
+        <div><b>Free shipping</b><small>On orders over $50</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>Wear your pride</span><span>Patches · People · Personality</span><span>Free shipping over $50</span><span>Custom designs</span><span>Embroidered</span><span>Chenille</span><span>Rhinestone</span><span>4.8★ rated</span>
+    <span>Wear your pride</span><span>Patches · People · Personality</span><span>Free shipping over $50</span><span>Custom designs</span><span>Embroidered</span><span>Chenille</span><span>Rhinestone</span><span>4.8★ rated</span>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section id="categories">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="eyebrow">Browse the collection</div><h2 class="h-display">Shop by <span class="serif-i">category</span></h2></div>
+      <a href="#shop" class="link-arrow">View all <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    </div>
+    <div class="cats">
+      <a href="#shop" class="cat stitch reveal"><div class="img"><img src="assets/cat-queens.webp" alt="Queen patches" loading="lazy"></div><h3>Queens</h3><p>240+ styles</p></a>
+      <a href="#shop" class="cat stitch reveal"><div class="img"><img src="assets/cat-chenille.webp" alt="Chenille patches" loading="lazy"></div><h3>Chenille</h3><p>320+ styles</p></a>
+      <a href="#shop" class="cat stitch reveal"><div class="img"><img src="assets/cat-quotes.webp" alt="Quote and phrase patches" loading="lazy"></div><h3>Quotes &amp; Phrases</h3><p>95+ styles</p></a>
+      <a href="#shop" class="cat stitch reveal"><div class="img"><img src="assets/cat-dawgy.webp" alt="Dog wear with patches" loading="lazy"></div><h3>Dawgy Wear</h3><p>120+ styles</p></a>
+      <a href="#shop" class="cat stitch reveal"><div class="img"><img src="assets/cat-rhinestones.webp" alt="Rhinestone patches" loading="lazy"></div><h3>Rhinestones</h3><p>160+ styles</p></a>
+      <a href="#shop" class="cat stitch reveal"><div class="img"><img src="assets/cat-famous.webp" alt="Famous figure patches" loading="lazy"></div><h3>Famous Figures</h3><p>135+ styles</p></a>
+    </div>
+  </div>
+</section>
+
+<!-- BEST SELLERS -->
+<section class="bestsellers" id="shop">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="eyebrow">Community favorites</div><h2 class="h-display">Best <span class="serif-i">sellers</span></h2></div>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-filter="all">All</button>
+        <button class="tab" data-filter="quotes">Quotes &amp; Phrases</button>
+        <button class="tab" data-filter="famous">Famous Figures</button>
+        <button class="tab" data-filter="religion">Religion</button>
+      </div>
+    </div>
+    <div class="products" id="products">
+      <article class="product reveal" data-cat="religion"><div class="img"><img src="assets/p-blessed.webp" alt="Living my Blessed Life patch" loading="lazy"><span class="tag hot">Best seller</span><div class="quick"><button class="btn add" data-name="Living my Blessed Life">Select options</button></div></div><div class="meta"><div class="cat-name">Religion</div><h3>Living my Blessed Life</h3><div class="price">$7.37</div></div></article>
+      <article class="product reveal" data-cat="quotes"><div class="img"><img src="assets/p-black-owned.webp" alt="Best Black Owned Business patch" loading="lazy"><div class="quick"><button class="btn add" data-name="Best Black Owned Business">Add to cart</button></div></div><div class="meta"><div class="cat-name">Quotes and Phrases</div><h3>Best Black Owned Business</h3><div class="price">$6.77</div></div></article>
+      <article class="product reveal" data-cat="quotes"><div class="img"><img src="assets/p-smart-girl.webp" alt="Smart Black Girl Powerful patch" loading="lazy"><div class="quick"><button class="btn add" data-name="Smart Black Girl Powerful Patch">Add to cart</button></div></div><div class="meta"><div class="cat-name">Quotes and Phrases</div><h3>Smart Black Girl Powerful Patch</h3><div class="price">$7.32</div></div></article>
+      <article class="product reveal" data-cat="famous"><div class="img"><img src="assets/p-respect.webp" alt="Respect patch" loading="lazy"><span class="tag">Iconic</span><div class="quick"><button class="btn add" data-name="“Respect” Patch">Add to cart</button></div></div><div class="meta"><div class="cat-name">Famous Figures</div><h3>“Respect” Patch</h3><div class="price">$8.37</div></div></article>
+      <article class="product reveal" data-cat="quotes"><div class="img"><img src="assets/p-snicker.webp" alt="Thicker than a Snicker patch" loading="lazy"><div class="quick"><button class="btn add" data-name="Fun ‘Snicker’ Patch">Add to cart</button></div></div><div class="meta"><div class="cat-name">Quotes and Phrases</div><h3>Fun ‘Snicker’ Patch</h3><div class="price">$7.37</div></div></article>
+      <article class="product reveal" data-cat="famous"><div class="img"><img src="assets/p-prince.webp" alt="Legendary Prince patch" loading="lazy"><div class="quick"><button class="btn add" data-name="Legendary Prince Patch">Add to cart</button></div></div><div class="meta"><div class="cat-name">Famous Figures</div><h3>Legendary Prince Patch</h3><div class="price">$11.54</div></div></article>
+      <article class="product reveal" data-cat="quotes"><div class="img"><img src="assets/p-black-queen.webp" alt="Black Queen patch" loading="lazy"><div class="quick"><button class="btn add" data-name="Best Black Queen Patch">Add to cart</button></div></div><div class="meta"><div class="cat-name">Quotes and Phrases</div><h3>Best Black Queen Patch</h3><div class="price">$10.00</div></div></article>
+      <article class="product reveal" data-cat="quotes"><div class="img"><img src="assets/p-kindness.webp" alt="Don't Mistake My Kindness for Weakness patch" loading="lazy"><div class="quick"><button class="btn add" data-name="Don’t Mistake My Kindness for Weakness">Add to cart</button></div></div><div class="meta"><div class="cat-name">Quotes and Phrases</div><h3>Don’t Mistake My Kindness for Weakness</h3><div class="price" data-todo="confirm price">See price</div></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- CRAFT -->
+<section class="craft" id="craft">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="eyebrow">Three ways to wear it</div><h2 class="h-display">Made with <span class="serif-i">craft</span></h2></div>
+      <p style="max-width:26em;color:rgba(255,255,255,.7)">Every patch is designed to outlast the trend — iron it, sew it, gift it, wear it loud.</p>
+    </div>
+    <div class="craft-grid">
+      <div class="craft-card reveal"><div class="num">01</div><h3>Embroidered</h3><p>Dense, vivid thread work with crisp merrowed edges. The classic that holds its color wash after wash.</p><ul><li>Iron-on or sew-on</li><li>Jackets, hats, bags &amp; denim</li></ul></div>
+      <div class="craft-card reveal"><div class="num">02</div><h3>Chenille</h3><p>Soft, raised, varsity-style texture you can feel. Built for statement pieces that get noticed from across the room.</p><ul><li>Plush 3D texture</li><li>Letterman-style looks</li></ul></div>
+      <div class="craft-card reveal"><div class="num">03</div><h3>Rhinestone</h3><p>Hand-set sparkle that catches every light. For the birthdays, the bachelorettes and the days you deserve to shine.</p><ul><li>High-shine finish</li><li>Celebration-ready</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- CUSTOM -->
+<section class="custom" id="custom">
+  <div class="wrap custom-grid">
+    <div class="reveal">
+      <div class="eyebrow">Your idea, our craft</div>
+      <h2 class="h-display">Create your <span class="serif-i">custom</span> patch</h2>
+      <p class="lead">Family reunions, small-business merch, team uniforms, sororities, church groups, gifts — bring the vision and we’ll stitch it into something you’re proud to wear.</p>
+      <a href="#footer" class="btn btn-dark">Start my custom patch <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="steps">
+      <div class="step stitch reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-4 10.5V17h8v-3.5A6 6 0 0 0 12 3Z"/><path d="M9 21h6"/></svg></div><small>Step 01</small><h3>Share your idea</h3><p>Send a sketch, logo, photo or just a few words.</p></div>
+      <div class="step stitch reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 4 4L8 20H4v-4L15 5Z"/></svg></div><small>Step 02</small><h3>We design it</h3><p>Our team turns it into a stitch-ready design.</p></div>
+      <div class="step stitch reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div><small>Step 03</small><h3>You approve</h3><p>Pick the style — embroidered, chenille or rhinestone.</p></div>
+      <div class="step stitch reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></div><small>Step 04</small><h3>Stitched &amp; shipped</h3><p>Produced in 10–15 days and sent to your door.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PERKS -->
+<div class="perks">
+  <div class="wrap">
+    <div class="perk-row reveal">
+      <div class="perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><div><b>Free Shipping</b><span>Orders over $50</span></div></div>
+      <div class="perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 4 4L8 20H4v-4L15 5Z"/></svg><div><b>Custom Designs</b><span>Your idea, our craft</span></div></div>
+      <div class="perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg><div><b>Fast Production</b><span>10–15 days</span></div></div>
+      <div class="perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l3 6-9 12L3 9l3-6Z"/><path d="M3 9h18"/></svg><div><b>Premium Quality</b><span>Built to last</span></div></div>
+      <div class="perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><div><b>Easy Returns</b><span>30-day policy</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- STORIES -->
+<div class="stories" id="stories">
+  <div class="wrap">
+    <div class="stories-card reveal">
+      <div class="rating-big">4.8<small>★</small></div>
+      <div>
+        <h3>Over <em>10,000</em> people wear their story with Prideful Patchez — on jackets, hats, bags and even their dogs.</h3>
+        <p>Rated 4.8 stars by our community.</p>
+      </div>
+      <a href="#stories" class="btn btn-dark">Read client stories</a>
+    </div>
+  </div>
+</div>
+
+<!-- NEWSLETTER -->
+<section class="join">
+  <div class="wrap reveal">
+    <div class="eyebrow">The inner circle</div>
+    <h2 class="h-display">Join the Prideful <span class="serif-i">community</span></h2>
+    <p>Exclusive drops, early access and special offers — straight to your inbox.</p>
+    <form class="sub" id="subForm" novalidate>
+      <input type="email" id="email" placeholder="Your email address" aria-label="Email address" required>
+      <button class="btn btn-lime" type="submit">Subscribe</button>
+    </form>
+    <p class="form-note" id="formNote" aria-live="polite"></p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a href="#" class="foot-logo"><img src="assets/logo.png" alt="Prideful Patchez"></a>
+        <p>Patches for every story, every style, every individual. Wear your story.</p>
+        <div class="socials">
+          <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8V6.5c0-.8.5-1 1-1h2V2h-3c-3 0-4 2-4 4.3V8H8v3.5h2V22h4V11.5h2.7L17 8h-3Z"/></svg></a>
+          <a href="#" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 3h3.2l-7 8 8.3 10h-6.5l-5-6.2L4.8 21H1.6l7.5-8.6L1.2 3h6.6l4.6 5.7L17.5 3Zm-1.1 16h1.8L6.7 4.9H4.8L16.4 19Z"/></svg></a>
+          <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 8.2a3 3 0 0 0-2-2.1C18.2 5.6 12 5.6 12 5.6s-6.2 0-8 .5a3 3 0 0 0-2 2.1A31 31 0 0 0 1.6 12a31 31 0 0 0 .4 3.8 3 3 0 0 0 2 2.1c1.8.5 8 .5 8 .5s6.2 0 8-.5a3 3 0 0 0 2-2.1 31 31 0 0 0 .4-3.8 31 31 0 0 0-.4-3.8ZM10 15.2V8.8l5.3 3.2L10 15.2Z"/></svg></a>
+          <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg></a>
+        </div>
+      </div>
+      <div>
+        <h4>Quick links</h4>
+        <ul><li><a href="#">Home</a></li><li><a href="#">About Us</a></li><li><a href="#shop">Shop Now</a></li><li><a href="#stories">Client Stories</a></li><li><a href="#">Subscriptions</a></li><li><a href="#">Events</a></li><li><a href="#">FAQs</a></li></ul>
+      </div>
+      <div>
+        <h4>Categories</h4>
+        <ul><li><a href="#categories">Digital Art</a></li><li><a href="#categories">Religion</a></li><li><a href="#categories">Queens</a></li><li><a href="#categories">Chenille Patches</a></li><li><a href="#categories">View All</a></li></ul>
+      </div>
+      <div>
+        <h4>Contact us</h4>
+        <ul class="contact">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg><div>Call us<b><a href="tel:+18006353371">(800) 635-3371</a></b></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg><div>Email<b><a href="mailto:info@pridefulpatchez.com">info@pridefulpatchez.com</a></b></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg><div>Visit us<b>5975 Shattuck Ave., Oakland, CA 94609</b></div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Prideful Patchez. All rights reserved.</span>
+      <span><a href="#">Privacy Policy</a> &nbsp;·&nbsp; <a href="#">Terms &amp; Conditions</a></span>
+      <div class="pay"><span>VISA</span><span>MC</span><span>AMEX</span><span>PayPal</span><span>Apple Pay</span></div>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"><i>✓</i><span id="toastMsg">Added to cart</span></div>
+
+<script>
+(() => {
+  // reveal on scroll
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+  document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = (i % 6) * 70 + 'ms'; io.observe(el); });
+
+  // cart
+  let count = 0, t;
+  const cc = document.getElementById('cartCount'), toast = document.getElementById('toast'), msg = document.getElementById('toastMsg');
+  document.querySelectorAll('.add').forEach(b => b.addEventListener('click', () => {
+    cc.textContent = ++count; cc.classList.add('bump'); setTimeout(() => cc.classList.remove('bump'), 300);
+    msg.textContent = b.dataset.name + ' added to cart';
+    toast.classList.add('show'); clearTimeout(t); t = setTimeout(() => toast.classList.remove('show'), 2400);
+  }));
+
+  // filter tabs
+  document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === tab));
+    const f = tab.dataset.filter;
+    document.querySelectorAll('.product').forEach(p => { p.hidden = f !== 'all' && p.dataset.cat !== f; if (!p.hidden) p.classList.add('in'); });
+  }));
+
+  // mobile drawer
+  const d = document.getElementById('drawer');
+  document.getElementById('menuOpen').onclick = () => d.classList.add('open');
+  document.getElementById('menuClose').onclick = () => d.classList.remove('open');
+  d.querySelectorAll('a').forEach(a => a.onclick = () => d.classList.remove('open'));
+
+  // newsletter
+  document.getElementById('subForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = document.getElementById('email').value.trim(), n = document.getElementById('formNote');
+    n.textContent = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? "You're in! Watch your inbox for the next drop." : 'Please enter a valid email address.';
+  });
+})();
+</script>
+</body>
+</html>
