@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="200" viewBox="0 0 600 200">
+  <!-- TEMPORARY placeholder. Replace with the official ARDS logo. -->
+  <rect width="600" height="200" rx="24" fill="#0B5FFF"/>
+  <text x="300" y="128" font-family="Inter, DejaVu Sans, sans-serif" font-size="96"
+        font-weight="800" fill="#FFFFFF" text-anchor="middle" letter-spacing="8">ARDS</text>
+</svg>

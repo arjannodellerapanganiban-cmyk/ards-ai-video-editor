@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node:
+    name: TypeScript (format, lint, typecheck, test, build)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install FFmpeg (worker capability tests)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+
+  python:
+    name: Transcribe service (ruff, mypy, pytest)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: services/transcribe
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv venv --python 3.13
+      - run: uv pip install -e ".[dev]"
+      - run: .venv/bin/ruff format --check .
+      - run: .venv/bin/ruff check .
+      - run: .venv/bin/mypy
+      - run: .venv/bin/pytest -q
+
+  infra:
+    name: Docker Compose (config, build, services healthy)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create CI env file (throwaway local values, not secrets)
+        run: cp .env.example .env
+      - run: docker compose --env-file .env -f infra/docker-compose.yml config --quiet
+      - run: docker compose --env-file .env -f infra/docker-compose.yml build transcribe
+      - name: Start data services and wait until healthy
+        run: docker compose --env-file .env -f infra/docker-compose.yml up -d --wait postgres redis minio
+      - name: Create storage bucket
+        run: docker compose --env-file .env -f infra/docker-compose.yml run --rm minio-init
+      - name: Smoke-test transcribe image (fake provider, no model download)
+        run: |
+          docker run -d --name transcribe -p 8000:8000 -e TRANSCRIBE_PROVIDER=fake ards-video-transcribe
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/health && exit 0; sleep 1; done
+          docker logs transcribe; exit 1
+      - name: Tear down
+        if: always()
+        run: docker compose --env-file .env -f infra/docker-compose.yml down -v
