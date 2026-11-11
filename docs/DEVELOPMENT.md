@@ -8,7 +8,7 @@
 | pnpm    | 10.x      | `corepack enable` picks the pinned version  |
 | Python  | ≥ 3.11    | For `services/transcribe`; `uv` recommended |
 | FFmpeg  | ≥ 6.0     | Needs libx264, libass, xfade, loudnorm      |
-| Docker  | Compose 2 | For local Postgres, Redis, MinIO            |
+| Docker  | Compose 2 | For local Postgres, Redis, RustFS (S3)            |
 
 Check FFmpeg has everything the render engine needs:
 
@@ -21,7 +21,7 @@ pnpm --filter @ards/worker check:ffmpeg
 ```bash
 pnpm install
 cp .env.example .env            # local placeholders; never commit .env
-pnpm infra:up                   # start Postgres, Redis, MinIO, transcribe
+pnpm infra:up                   # start Postgres, Redis, RustFS (S3), transcribe
 (cd services/transcribe && uv venv && uv pip install -e ".[dev]")
 ```
 
@@ -36,7 +36,7 @@ pnpm --filter @ards/api dev                # one app only
 TRANSCRIBE_PROVIDER=fake services/transcribe/.venv/bin/uvicorn ards_transcribe.main:app --app-dir services/transcribe/src
 ```
 
-MinIO console: http://localhost:9001 (credentials from your `.env`).
+Storage console (RustFS): http://localhost:9001 (credentials from your `.env`).
 
 ## Checks (same as CI)
 

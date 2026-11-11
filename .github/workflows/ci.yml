@@ -60,9 +60,9 @@ jobs:
       - run: docker compose --env-file .env -f infra/docker-compose.yml config --quiet
       - run: docker compose --env-file .env -f infra/docker-compose.yml build transcribe
       - name: Start data services and wait until healthy
-        run: docker compose --env-file .env -f infra/docker-compose.yml up -d --wait postgres redis minio
+        run: docker compose --env-file .env -f infra/docker-compose.yml up -d --wait postgres redis storage
       - name: Create storage bucket
-        run: docker compose --env-file .env -f infra/docker-compose.yml run --rm minio-init
+        run: docker compose --env-file .env -f infra/docker-compose.yml run --rm storage-init
       - name: Smoke-test transcribe image (fake provider, no model download)
         run: |
           docker run -d --name transcribe -p 8000:8000 -e TRANSCRIBE_PROVIDER=fake ards-video-transcribe

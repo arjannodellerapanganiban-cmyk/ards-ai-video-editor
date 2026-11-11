@@ -35,7 +35,7 @@ which a deterministic FFmpeg render engine turns into video. Read
 | `packages/timeline`   | Timeline schema, export presets, brand kit (placeholder for now) |
 | `packages/ai`         | Pluggable edit planner (rule-based now, Claude later)            |
 | `services/transcribe` | Python speech-to-text service (local Whisper on CPU)             |
-| `infra`               | Docker Compose: Postgres, Redis, MinIO, transcribe               |
+| `infra`               | Docker Compose: Postgres, Redis, S3 storage (RustFS), transcribe               |
 | `assets/brand`        | Brand assets (temporary placeholders)                            |
 | `docs`                | Architecture, development guide, roadmap                         |
 
@@ -47,7 +47,7 @@ FFmpeg 6+, and Docker for the local infrastructure.
 ```bash
 pnpm install
 cp .env.example .env
-pnpm infra:up          # Postgres, Redis, MinIO, transcribe
+pnpm infra:up          # Postgres, Redis, S3 storage (RustFS), transcribe
 pnpm dev               # web :3000, api :4000, worker
 ```
 
@@ -63,7 +63,7 @@ See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the full guide.
 ## No paid services required
 
 Everything runs on free, self-hostable software: FFmpeg, local Whisper, Postgres, Redis and
-MinIO. The Claude-powered planner is optional and switched on only when `AI_PROVIDER` and an
+RustFS (S3-compatible storage). The Claude-powered planner is optional and switched on only when `AI_PROVIDER` and an
 API key are configured. Until then a rule-based planner is used.
 
 ## Security
