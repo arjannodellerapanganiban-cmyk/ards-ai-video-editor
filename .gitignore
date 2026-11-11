@@ -55,3 +55,7 @@ Thumbs.db
 *.mp3
 samples/*
 !samples/README.md
+
+# Playwright reports
+apps/web/playwright-report/
+apps/web/test-results/
