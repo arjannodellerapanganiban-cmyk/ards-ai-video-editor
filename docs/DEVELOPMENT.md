@@ -8,7 +8,7 @@
 | pnpm    | 10.x      | `corepack enable` picks the pinned version  |
 | Python  | ≥ 3.11    | For `services/transcribe`; `uv` recommended |
 | FFmpeg  | ≥ 6.0     | Needs libx264, libass, xfade, loudnorm      |
-| Docker  | Compose 2 | For local Postgres, Redis, RustFS (S3)            |
+| Docker  | Compose 2 | For local Postgres, Redis, RustFS (S3)      |
 
 Check FFmpeg has everything the render engine needs:
 
