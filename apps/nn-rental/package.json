@@ -8,6 +8,7 @@
     "test:db": "node --test tests/db.test.mjs",
     "test:e2e": "node tests/e2e.mjs",
     "test:notify": "node tests/notify.test.mjs",
+    "check:live": "node tests/check-live.mjs",
     "local": "bash tests/local-up.sh"
   },
   "devDependencies": {
