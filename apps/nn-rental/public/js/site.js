@@ -54,7 +54,7 @@
 
   function renderFilter() {
     const cats = [...new Set(fleet.map(v => v.category))];
-    const opts = [['all', 'All'], ...['car', 'van', 'motorcycle'].filter(c => cats.includes(c)).map(c => [c, A.categoryLabel(c) + 's'])];
+    const opts = [['all', 'All'], ...A.CATEGORIES.filter(c => cats.includes(c)).map(c => [c, A.categoryLabel(c) + 's'])];
     const box = $('#fleetFilter');
     box.hidden = cats.length < 2;
     box.innerHTML = opts.map(([k, l]) => `<button type="button" class="chip" role="tab" aria-selected="${k === filter}" data-k="${k}">${l}</button>`).join('');
@@ -86,14 +86,14 @@
           <h3>${A.esc(v.name)}</h3>
           <div class="meta"><span>${A.esc(A.categoryLabel(v.category))}${v.model ? ' · ' + A.esc(v.model) : ''}</span><span>${seatIcon}${v.seats} seat${v.seats > 1 ? 's' : ''}</span>${v.transmission ? `<span>${v.transmission === 'automatic' ? 'Automatic' : 'Manual'}</span>` : ''}</div>
           ${v.description ? `<p class="desc">${A.esc(v.description)}</p>` : ''}
-          <div class="price">${A.peso(v.daily_rate)} <small>/ day</small></div>
+          <div class="price">${v.daily_rate == null ? '<span class="ask">Ask for rate</span>' : `${A.peso(v.daily_rate)} <small>/ day</small>`}</div>
           <button class="btn ${can ? 'btn-primary' : 'btn-ghost'} btn-block" type="button" data-book="${v.id}" ${v.is_available ? '' : 'disabled'}>${!v.is_available ? 'Not available' : can ? 'Book this vehicle' : 'Choose other dates'}</button>
         </div></article>`;
     }).join('') || '<div class="empty">No vehicles in this group.</div>';
     $('#fleet').querySelectorAll('[data-book]').forEach(b => b.onclick = () => {
       el.vehicle.value = b.dataset.book; onVehicleChange();
       $('#formCard').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-      setTimeout(() => (el.pickup.value ? el.name : el.pickup).focus({ preventScroll: true }), 450);
+      (el.pickup.value ? el.name : el.pickup).focus({ preventScroll: true }); // immediately, so it never steals focus from typing
     });
   }
 
@@ -106,12 +106,12 @@
       html += '<optgroup label="Specific vehicle">' + fleet.map(v => {
         const off = !v.is_available || (dated && !v.available_for_dates);
         const tag = !v.is_available ? ' — not available' : (dated && !v.available_for_dates ? ' — booked on these dates' : '');
-        return opt(v.id, `${v.name} (${v.seats} seat${v.seats > 1 ? 's' : ''}) – ${A.peso(v.daily_rate)}/day${tag}`, off);
+        return opt(v.id, `${v.name} (${v.seats} seat${v.seats > 1 ? 's' : ''})${v.daily_rate == null ? '' : ' – ' + A.peso(v.daily_rate) + '/day'}${tag}`, off);
       }).join('') + '</optgroup>';
     }
     html += '<optgroup label="Let us assign one">';
     html += opt('any:', 'Any available vehicle');
-    if (cats.length > 1) cats.forEach(c => { html += opt('any:' + c, 'Any available ' + A.categoryLabel(c).toLowerCase()); });
+    if (cats.length > 1) A.CATEGORIES.filter(c => cats.includes(c)).forEach(c => { html += opt('any:' + c, 'Any available ' + A.categoryLabel(c).toLowerCase()); });
     html += '</optgroup>';
     el.vehicle.innerHTML = html;
     if ([...el.vehicle.options].some(o => o.value === keep && !o.disabled)) el.vehicle.value = keep;
@@ -130,7 +130,7 @@
     const s = selected(), p = el.pickup.value, r = el.ret.value;
     if (!(p && r && r >= p)) { el.estimate.hidden = true; return; }
     const days = A.rentalDays(p, r);
-    if (s && !s.any && s.vehicle) {
+    if (s && !s.any && s.vehicle && s.vehicle.daily_rate != null) {
       el.estimate.textContent = `${days} day${days > 1 ? 's' : ''} × ${A.peso(s.vehicle.daily_rate)} = ${A.peso(days * s.vehicle.daily_rate)} estimated. Final price is confirmed by the owner.`;
     } else {
       el.estimate.textContent = `${days} day${days > 1 ? 's' : ''}. The owner will confirm which vehicle and the price.`;

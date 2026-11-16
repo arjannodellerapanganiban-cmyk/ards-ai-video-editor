@@ -87,7 +87,7 @@ try {
     const t0 = Date.now();
     await page.click('#submitBtn');
     await page.waitForSelector('#success:not([hidden]), #formError:not([hidden])');
-    if (await page.isVisible('#formError')) throw new Error('booking form error: ' + await page.textContent('#formError'));
+    if (await page.isVisible('#formError')) throw new Error('booking form error: ' + await page.textContent('#formError') + ' [phone=' + await page.inputValue('#phone') + ', name=' + name + ']');
     const ref = (await page.textContent('#refNo')).trim();
     return { ref, ms: Date.now() - t0 };
   }

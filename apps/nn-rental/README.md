@@ -57,6 +57,7 @@ Rules:
 1. `20261116000100_schema.sql`
 2. `20261116000200_storage.sql`
 3. `20261116000300_expiry_job.sql`
+4. `20261116000400_seed_fleet.sql` loads the 15 units from the N&N poster. It only runs when there are no vehicles yet.
 
 **Option B: Supabase CLI.** Run these from this folder:
 ```bash
@@ -138,7 +139,11 @@ Then add the final website address to Supabase as described in step 3.4.
 
 ### 7. First steps for the owner
 1. Open `https://your-site/admin.html` and sign in.
-2. Go to **Vehicles → + Add vehicle**. For each vehicle, enter its name, type, seats and daily rate, and add a photo. Photos are resized automatically.
+2. Go to **Vehicles**. The 15 units from the N&N poster are already there, with photos taken from the poster. For each one:
+   - **Edit** it to enter the daily rate. Until a rate is set, the website shows "Ask for rate".
+   - Check the seats. They are each model's standard capacity, so confirm them.
+   - Replace the photo with a real one when you have it. Uploads are resized automatically.
+   - Use **+ Add vehicle** for anything new.
 3. Go to **Settings** and:
    - paste the Facebook page link
    - check the phone numbers and location
@@ -149,6 +154,7 @@ Then add the final website address to Supabase as described in step 3.4.
 - **Dashboard:** shows what needs a decision. Tap a request, choose the vehicle, then **Approve** or **Reject**.
 - **Bookings:** filter by status or payment, or search by name, phone, reference or vehicle.
 - **Payment:** inside an approved booking, set Unpaid, Partially paid, Paid or Refunded, plus the amount received. The balance is calculated for you.
+- **Total price:** you can type it yourself under Payment. Use this for vehicles without a daily rate, or for a negotiated price.
 - **Calendar:** two weeks at a time, one row per vehicle.
 - **Vehicles:**
   - Switch a vehicle **off** while it's in maintenance. Customers then can't book it.

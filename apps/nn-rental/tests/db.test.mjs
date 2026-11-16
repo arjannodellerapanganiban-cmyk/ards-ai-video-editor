@@ -46,7 +46,7 @@ function d(offset) { // Manila date string offset days from today
 const booking = (o = {}) => ({ p_full_name: 'Test Customer', p_phone: '0917 123 4567', p_email: '', p_vehicle_id: null,
   p_any_category: null, p_pickup: d(3), p_return: d(5), p_location: 'Pob. Mabinay', p_message: '', ...o });
 
-let car1, car2, moto;
+let car1, car2, moto, seedCount;
 
 before(async () => {
   const sys = new pg.Client({ ...base, database: 'postgres' });
@@ -59,12 +59,31 @@ before(async () => {
   for (const f of files) await admin.query(fs.readFileSync(path.join(root, f), 'utf8'));
   await admin.query(`insert into auth.users(id,email) values ($1,'owner@example.test'),($2,'someone@example.test')`, [ADMIN_ID, USER_ID]);
   await admin.query(`insert into public.admins(user_id) values ($1)`, [ADMIN_ID]);
+  seedCount = (await admin.query(`select count(*)::int n, count(*) filter (where category='pickup')::int p, count(*) filter (where daily_rate is null)::int r from public.vehicles`)).rows[0];
+  await admin.query(`delete from public.vehicles`); // tests use their own vehicles
   const mk = (p) => asAdmin(c => rpc(c, 'admin_save_vehicle', { p: JSON.stringify(p) }));
   car1 = (await mk({ name: 'Test Car A', category: 'car', seats: 7, daily_rate: 2500, sort_order: 1 })).id;
   car2 = (await mk({ name: 'Test Car B', category: 'car', seats: 5, daily_rate: 1800, sort_order: 2 })).id;
   moto = (await mk({ name: 'Test Scooter', category: 'motorcycle', seats: 2, daily_rate: 500, sort_order: 3 })).id;
 });
 after(async () => { await admin?.end(); });
+
+test('starting fleet from the poster is loaded (15 units, rates left for the owner)', () => {
+  assert.deepEqual(seedCount, { n: 15, p: 2, r: 15 });
+});
+
+test('vehicles without a rate can be booked; the owner sets the total later', async () => {
+  const v = await asAdmin(c => rpc(c, 'admin_save_vehicle', { p: JSON.stringify({ name: 'No Rate Pickup', category: 'pickup', seats: 5, daily_rate: '' }) }));
+  assert.equal(v.daily_rate, null);
+  const r = await anon(c => rpc(c, 'submit_booking', booking({ p_vehicle_id: v.id, p_phone: '09170000060', p_pickup: d(120), p_return: d(122) })));
+  assert.equal(r.estimated_total, null);
+  const ok = await asAdmin(c => rpc(c, 'admin_approve_booking', { p_id: r.id }));
+  assert.equal(ok.total_amount, null);
+  const paid = await asAdmin(c => rpc(c, 'admin_update_payment', { p_id: r.id, p_payment_status: 'partial', p_amount_paid: 1000, p_total_amount: 7000 }));
+  assert.equal(Number(paid.total_amount), 7000); assert.equal(Number(paid.balance), 6000);
+  await asAdmin(c => rpc(c, 'admin_set_status', { p_id: r.id, p_status: 'cancelled', p_reason: 'test' }));
+  await asAdmin(c => rpc(c, 'admin_remove_vehicle', { p_id: v.id }));
+});
 
 test('anonymous visitors cannot read or write tables directly', async () => {
   for (const t of ['bookings', 'customers', 'vehicles', 'admins', 'booking_events', 'notification_log', 'site_settings']) {

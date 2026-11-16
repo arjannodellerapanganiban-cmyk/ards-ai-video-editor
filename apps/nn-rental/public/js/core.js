@@ -22,8 +22,11 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const telHref = p => 'tel:' + String(p || '').replace(/[^0-9+]/g, '');
   const smsHref = p => 'sms:' + String(p || '').replace(/[^0-9+]/g, '');
-  const photoUrl = path => path && sb ? sb.storage.from('vehicle-photos').getPublicUrl(path).data.publicUrl : null;
-  const categoryLabel = c => ({ car: 'Car', van: 'Van', motorcycle: 'Motorcycle' }[c] || c);
+  // Photos bundled with the site live under assets/; uploaded ones are in Supabase Storage.
+  const isBundled = path => /^assets\//.test(path || '');
+  const photoUrl = path => !path ? null : isBundled(path) ? path : sb ? sb.storage.from('vehicle-photos').getPublicUrl(path).data.publicUrl : null;
+  const categoryLabel = c => ({ car: 'Car', van: 'Van', pickup: 'Pick-up', motorcycle: 'Motorcycle' }[c] || c);
+  const CATEGORIES = ['car', 'van', 'pickup', 'motorcycle'];
 
   function errMessage(error) {
     if (!error) return '';
@@ -58,5 +61,5 @@
     try { await navigator.clipboard.writeText(text); toast('Copied'); } catch { toast('Press and hold to copy: ' + text); }
   }
 
-  window.App = { sb, configured, cfg, manilaToday, daysBetween, rentalDays, peso, fmtDate, fmtDateTime, esc, telHref, smsHref, photoUrl, categoryLabel, errMessage, call, notify, toast, copy };
+  window.App = { sb, configured, cfg, manilaToday, daysBetween, rentalDays, peso, fmtDate, fmtDateTime, esc, telHref, smsHref, photoUrl, isBundled, categoryLabel, CATEGORIES, errMessage, call, notify, toast, copy };
 })();

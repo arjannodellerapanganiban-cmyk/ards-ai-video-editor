@@ -96,6 +96,7 @@ section { padding-block: 72px; }
 .chip { border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: .45em 1em; font: 600 .9rem/1 var(--body); cursor: pointer; }
 .chip[aria-selected="true"] { background: var(--night); color: #fff; border-color: var(--night); }
 .fleet-note { margin: -12px 0 18px; color: var(--muted); font-weight: 500; }
+.fleet-hint { display: none; color: var(--muted); font-size: .88rem; margin: -14px 0 12px; }
 
 .fleet { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; display: flex; flex-direction: column; transition: transform .25s, box-shadow .25s; min-width: 0; }
@@ -116,6 +117,7 @@ section { padding-block: 72px; }
 .card .desc { color: var(--muted); font-size: .92rem; }
 .card .price { font: 700 1.7rem/1 var(--display); margin-top: auto; padding-top: 8px; }
 .card .price small { font: 500 .9rem var(--body); color: var(--muted); }
+.card .price .ask { font-size: 1.25rem; color: var(--brand); }
 .card .btn { margin-top: 10px; }
 .empty { grid-column: 1 / -1; background: #fff; border: 1px dashed var(--line); border-radius: var(--r); padding: 32px; text-align: center; color: var(--muted); }
 .empty b { display: block; color: var(--ink); font-size: 1.1rem; margin-bottom: 6px; }
@@ -228,6 +230,11 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
   .hero-ctas .btn { flex: 1 1 100%; }
   .hero-points { gap: 10px 18px; }
   .features { grid-template-columns: 1fr; }
+  /* swipeable fleet row on phones: less scrolling with a large fleet */
+  .fleet { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82%; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; padding-bottom: 8px; margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; -webkit-overflow-scrolling: touch; }
+  .fleet > .card { scroll-snap-align: start; }
+  .fleet > .empty { grid-column: auto; width: calc(100vw - 32px); }
+  .fleet-hint { display: block; }
   form#bookingForm, .success { padding: 18px 16px; }
   .cta-band { padding: 24px 20px; }
 }

@@ -61,10 +61,10 @@ create table if not exists public.vehicles (
   id            uuid primary key default gen_random_uuid(),
   name          text not null check (char_length(btrim(name)) between 2 and 80),
   model         text check (model is null or char_length(model) <= 80),
-  category      text not null default 'car' check (category in ('car','van','motorcycle')),
+  category      text not null default 'car' check (category in ('car','van','pickup','motorcycle')),
   seats         int  not null check (seats between 1 and 30),
   transmission  text check (transmission is null or transmission in ('automatic','manual')),
-  daily_rate    numeric(10,2) not null check (daily_rate >= 0 and daily_rate <= 1000000),
+  daily_rate    numeric(10,2) check (daily_rate is null or (daily_rate >= 0 and daily_rate <= 1000000)),  -- null = "ask for rate"
   photo_path    text check (photo_path is null or char_length(photo_path) <= 300),
   description   text check (description is null or char_length(description) <= 500),
   is_available  boolean not null default true,   -- owner switch: off = in maintenance / not for rent
@@ -89,7 +89,7 @@ create table if not exists public.bookings (
   customer_id           uuid not null references public.customers(id) on delete restrict,
   requested_vehicle_id  uuid references public.vehicles(id) on delete set null,
   wants_any             boolean not null default false,
-  any_category          text check (any_category is null or any_category in ('car','van','motorcycle')),
+  any_category          text check (any_category is null or any_category in ('car','van','pickup','motorcycle')),
   vehicle_id            uuid references public.vehicles(id) on delete restrict,  -- assigned vehicle
   pickup_date           date not null,
   return_date           date not null,
@@ -347,7 +347,7 @@ begin
   if v_msg is not null and char_length(v_msg) > 1000 then
     perform public.raise_app_error('INVALID_MESSAGE', 'Please keep your message under 1000 characters.');
   end if;
-  if v_cat is not null and v_cat not in ('car','van','motorcycle') then
+  if v_cat is not null and v_cat not in ('car','van','pickup','motorcycle') then
     perform public.raise_app_error('INVALID_VEHICLE', 'Please choose a vehicle.');
   end if;
 
@@ -607,7 +607,7 @@ begin
   return public.admin_booking_json(b);
 end $$;
 
-create or replace function public.admin_update_payment(p_id uuid, p_payment_status text, p_amount_paid numeric) returns jsonb
+create or replace function public.admin_update_payment(p_id uuid, p_payment_status text, p_amount_paid numeric, p_total_amount numeric default null) returns jsonb
 language plpgsql volatile security definer set search_path = public, pg_temp as $$
 declare b public.bookings; v_old text;
 begin
@@ -621,8 +621,14 @@ begin
   select * into b from public.bookings where id = p_id for update;
   if not found then perform public.raise_app_error('NOT_FOUND', 'Booking not found.'); end if;
   v_old := b.payment_status || ' ₱' || b.amount_paid;
-  update public.bookings set payment_status = p_payment_status, amount_paid = p_amount_paid where id = p_id returning * into b;
-  perform public.log_booking_event(b.id, 'payment', null, null, v_old || ' → ' || p_payment_status || ' ₱' || p_amount_paid);
+  if p_total_amount is not null and (p_total_amount < 0 or p_total_amount > 10000000) then
+    perform public.raise_app_error('INVALID_PAYMENT', 'Enter a valid total price.');
+  end if;
+  update public.bookings set payment_status = p_payment_status, amount_paid = p_amount_paid,
+         total_amount = coalesce(p_total_amount, total_amount)
+   where id = p_id returning * into b;
+  perform public.log_booking_event(b.id, 'payment', null, null, v_old || ' → ' || p_payment_status || ' ₱' || p_amount_paid
+          || case when p_total_amount is not null then ' (total ₱' || p_total_amount || ')' else '' end);
   return public.admin_booking_json(b);
 end $$;
 
@@ -658,21 +664,21 @@ declare v public.vehicles; v_id uuid := nullif(p->>'id','')::uuid;
 begin
   perform public.require_admin();
   if char_length(btrim(coalesce(p->>'name',''))) < 2 then perform public.raise_app_error('INVALID_VEHICLE', 'Enter a vehicle name.'); end if;
-  if coalesce(p->>'category','car') not in ('car','van','motorcycle') then perform public.raise_app_error('INVALID_VEHICLE', 'Choose car, van or motorcycle.'); end if;
+  if coalesce(p->>'category','car') not in ('car','van','pickup','motorcycle') then perform public.raise_app_error('INVALID_VEHICLE', 'Choose car, van, pick-up or motorcycle.'); end if;
   if (p->>'seats') is null or (p->>'seats')::int not between 1 and 30 then perform public.raise_app_error('INVALID_VEHICLE', 'Seats must be between 1 and 30.'); end if;
-  if (p->>'daily_rate') is null or (p->>'daily_rate')::numeric < 0 then perform public.raise_app_error('INVALID_VEHICLE', 'Enter the daily rate.'); end if;
+  if nullif(p->>'daily_rate','') is not null and (p->>'daily_rate')::numeric < 0 then perform public.raise_app_error('INVALID_VEHICLE', 'The daily rate cannot be negative.'); end if;
 
   if v_id is null then
     insert into public.vehicles(name, model, category, seats, transmission, daily_rate, photo_path, description, is_available, is_listed, sort_order)
     values (btrim(p->>'name'), nullif(btrim(coalesce(p->>'model','')),''), coalesce(p->>'category','car'), (p->>'seats')::int,
-            nullif(p->>'transmission',''), (p->>'daily_rate')::numeric, nullif(p->>'photo_path',''),
+            nullif(p->>'transmission',''), nullif(p->>'daily_rate','')::numeric, nullif(p->>'photo_path',''),
             nullif(btrim(coalesce(p->>'description','')),''), coalesce((p->>'is_available')::boolean, true),
             coalesce((p->>'is_listed')::boolean, true), coalesce((p->>'sort_order')::int, 0))
     returning * into v;
   else
     update public.vehicles set
       name = btrim(p->>'name'), model = nullif(btrim(coalesce(p->>'model','')),''), category = coalesce(p->>'category','car'),
-      seats = (p->>'seats')::int, transmission = nullif(p->>'transmission',''), daily_rate = (p->>'daily_rate')::numeric,
+      seats = (p->>'seats')::int, transmission = nullif(p->>'transmission',''), daily_rate = nullif(p->>'daily_rate','')::numeric,
       photo_path = case when p ? 'photo_path' then nullif(p->>'photo_path','') else photo_path end,
       description = nullif(btrim(coalesce(p->>'description','')),''),
       is_available = coalesce((p->>'is_available')::boolean, is_available),
@@ -806,7 +812,7 @@ grant execute on function public.admin_list_bookings(text,text,text,int,int) to 
 grant execute on function public.admin_get_booking(uuid)              to authenticated;
 grant execute on function public.admin_approve_booking(uuid,uuid,text) to authenticated;
 grant execute on function public.admin_set_status(uuid,text,text)     to authenticated;
-grant execute on function public.admin_update_payment(uuid,text,numeric) to authenticated;
+grant execute on function public.admin_update_payment(uuid,text,numeric,numeric) to authenticated;
 grant execute on function public.admin_update_note(uuid,text)         to authenticated;
 grant execute on function public.admin_list_vehicles()                to authenticated;
 grant execute on function public.admin_save_vehicle(jsonb)            to authenticated;
@@ -826,6 +832,6 @@ grant execute on function public.rental_days(date,date) to anon, authenticated, 
 -- Business details (from the N&N logo). Editable later in Admin > Settings.
 -- ---------------------------------------------------------------------------
 insert into public.site_settings(id, business_name, tagline, contact_names, phone_primary, phone_secondary, location)
-values (1, 'N&N Car and Motorcycle Rental Services', 'Car and motorcycle rentals in Mabinay, Negros Oriental',
+values (1, 'N&N Car and Motorcycle Rental Services', 'Safe Ride · Reliable · Affordable',
         'Nico Engreso or Arlene Engreso', '0916 506 5410', '0927 403 4617', 'Pob. Mabinay, Negros Oriental')
 on conflict (id) do nothing;

@@ -162,14 +162,14 @@
           <dt>Dates</dt><dd>${esc(A.fmtDate(b.pickup_date))} – ${esc(A.fmtDate(b.return_date))} · ${b.days} day${b.days > 1 ? 's' : ''}</dd>
           <dt>Pick-up</dt><dd>${esc(b.pickup_location)}</dd>
           ${b.message ? `<dt>Message</dt><dd>${esc(b.message)}</dd>` : ''}
-          <dt>${b.status === 'approved' || b.status === 'completed' ? 'Total' : 'Estimate'}</dt><dd>${b.total_amount != null ? A.peso(b.total_amount) + ` <span class="muted">(${A.peso(b.daily_rate)}/day)</span>` : 'Set when you approve and assign a vehicle'}</dd>
+          <dt>${b.status === 'approved' || b.status === 'completed' ? 'Total' : 'Estimate'}</dt><dd>${b.total_amount != null ? A.peso(b.total_amount) + (b.daily_rate != null ? ` <span class="muted">(${A.peso(b.daily_rate)}/day)</span>` : '') : (['approved', 'completed'].includes(b.status) ? 'No price yet. Enter the total under Payment.' : 'Set when you approve (vehicles without a rate: enter the total after approving)')}</dd>
           ${b.decision_reason ? `<dt>Reason</dt><dd>${esc(b.decision_reason)}</dd>` : ''}
           <dt>Submitted</dt><dd>${esc(A.fmtDateTime(b.created_at))}</dd>
         </dl>
       </div>
       ${pending ? `<div class="box"><h3>Decision</h3>
         <label>Assign vehicle
-          <select id="assignVehicle">${b.candidates.map(v => `<option value="${v.id}" ${v.free ? '' : 'disabled'} ${(b.vehicle?.id === v.id && v.free) ? 'selected' : ''}>${esc(v.name)} · ${A.peso(v.daily_rate)}/day${v.free ? '' : (v.is_available ? ' — booked' : ' — switched off')}</option>`).join('')}</select>
+          <select id="assignVehicle">${b.candidates.map(v => `<option value="${v.id}" ${v.free ? '' : 'disabled'} ${(b.vehicle?.id === v.id && v.free) ? 'selected' : ''}>${esc(v.name)}${v.daily_rate == null ? '' : ' · ' + A.peso(v.daily_rate) + '/day'}${v.free ? '' : (v.is_available ? ' — booked' : ' — switched off')}</option>`).join('')}</select>
         </label>
         ${free.length ? '' : '<div class="alert bad">No vehicle is free for these dates.</div>'}
         <div class="acts-row"><button class="btn btn-ok" id="approveBtn" ${free.length ? '' : 'disabled'}>Approve booking</button><button class="btn btn-danger" id="rejectBtn">Reject</button></div>
@@ -178,6 +178,7 @@
         <div class="grid2">
           <label>Status<select id="payStatus">${['unpaid', 'partial', 'paid', 'refunded'].map(s => `<option value="${s}" ${b.payment_status === s ? 'selected' : ''}>${({ unpaid: 'Unpaid', partial: 'Partially paid', paid: 'Paid', refunded: 'Refunded' })[s]}</option>`).join('')}</select></label>
           <label>Amount paid (₱)<input id="payAmount" type="number" min="0" step="1" value="${Number(b.amount_paid)}"></label>
+          <label class="span2">Total price (₱)<input id="payTotal" type="number" min="0" step="1" value="${b.total_amount ?? ''}" placeholder="Agreed total for this booking"></label>
         </div>
         <p class="muted">Balance: <b>${A.peso(b.balance)}</b></p>
         <button class="btn btn-primary btn-sm" id="paySave">Save payment</button>
@@ -194,7 +195,7 @@
     on('cancelBtn', () => ask('Cancel this booking?', 'The dates become free for other customers.', true, r => act('cancelled', r)));
     on('completeBtn', () => ask('Mark as completed?', 'Use this after the vehicle is returned.', false, () => act('completed')));
     on('paySave', async () => {
-      try { renderBooking(await A.call('admin_update_payment', { p_id: b.id, p_payment_status: $('#payStatus').value, p_amount_paid: Number($('#payAmount').value || 0) }).then(() => A.call('admin_get_booking', { p_id: b.id })), { kind: 'ok', html: 'Payment saved.' }); refreshBehind(); } catch (e) { fail(e); }
+      try { renderBooking(await A.call('admin_update_payment', { p_id: b.id, p_payment_status: $('#payStatus').value, p_amount_paid: Number($('#payAmount').value || 0), p_total_amount: $('#payTotal').value === '' ? null : Number($('#payTotal').value) }).then(() => A.call('admin_get_booking', { p_id: b.id })), { kind: 'ok', html: 'Payment saved.' }); refreshBehind(); } catch (e) { fail(e); }
     });
     on('noteSave', async () => { try { await A.call('admin_update_note', { p_id: b.id, p_note: $('#noteText').value }); A.toast('Note saved'); } catch (e) { fail(e); } });
   }
@@ -282,7 +283,7 @@
           <div class="ph">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : 'No photo'}</div>
           <div class="b"><h3>${esc(v.name)}</h3>
             <span class="muted">${esc(A.categoryLabel(v.category))} · ${v.seats} seats${v.model ? ' · ' + esc(v.model) : ''}</span>
-            <span class="rate">${A.peso(v.daily_rate)} / day</span>
+            <span class="rate">${v.daily_rate == null ? 'No rate set <small class="muted">(site shows "Ask for rate")</small>' : A.peso(v.daily_rate) + ' / day'}</span>
             ${!v.is_listed ? '<span class="pill cancelled">Archived (hidden from website)</span>' : `<label class="switch"><input type="checkbox" data-toggle="${v.id}" ${v.is_available ? 'checked' : ''}> ${v.is_available ? 'Available' : 'Not available'}</label>`}
             ${v.out_now ? '<span class="pill approved">Rented out today</span>' : ''}
             ${v.upcoming.length ? `<span class="up">Upcoming: ${v.upcoming.slice(0, 3).map(u => `${esc(A.fmtDate(u.pickup_date, { year: undefined }))}–${esc(A.fmtDate(u.return_date, { year: undefined }))}`).join(', ')}${v.upcoming.length > 3 ? ` +${v.upcoming.length - 3} more` : ''}</span>` : '<span class="up">No upcoming bookings</span>'}
@@ -298,7 +299,7 @@
       box.querySelectorAll('[data-remove]').forEach(b => b.onclick = () => {
         const v = state.vehicles.find(x => x.id === b.dataset.remove);
         ask(`Remove ${v.name}?`, 'Vehicles with past bookings are archived (hidden from the website) so your history stays intact.', false, async () => {
-          try { const r = await A.call('admin_remove_vehicle', { p_id: v.id }); if (r.deleted && v.photo_path) await sb.storage.from('vehicle-photos').remove([v.photo_path]); A.toast(r.deleted ? 'Vehicle deleted' : 'Vehicle archived'); loadVehicles(); } catch (e) { fail(e); }
+          try { const r = await A.call('admin_remove_vehicle', { p_id: v.id }); if (r.deleted && v.photo_path && !A.isBundled(v.photo_path)) await sb.storage.from('vehicle-photos').remove([v.photo_path]); A.toast(r.deleted ? 'Vehicle deleted' : 'Vehicle archived'); loadVehicles(); } catch (e) { fail(e); }
         });
       });
       box.querySelectorAll('[data-restore]').forEach(b => b.onclick = async () => {
@@ -358,14 +359,15 @@
       description: el.description.value.trim(), is_available: el.is_available.checked, is_listed: editing ? editing.is_listed : true };
     if (p.name.length < 2) { err.textContent = 'Enter the vehicle name.'; err.hidden = false; return; }
     if (!(p.seats >= 1 && p.seats <= 30)) { err.textContent = 'Seats must be between 1 and 30.'; err.hidden = false; return; }
-    if (!(el.daily_rate.value !== '' && p.daily_rate >= 0)) { err.textContent = 'Enter the daily rate in pesos.'; err.hidden = false; return; }
+    if (el.daily_rate.value === '') p.daily_rate = null;
+    else if (!(p.daily_rate >= 0)) { err.textContent = 'The daily rate must be a number in pesos, or empty.'; err.hidden = false; return; }
     const save = $('#vSave'); save.disabled = true; save.textContent = newPhoto ? 'Uploading photo…' : 'Saving…';
     const oldPath = editing?.photo_path || null;
     try {
       if (newPhoto) p.photo_path = await uploadPhoto(newPhoto, 'vehicles');
       else if (removePhoto) p.photo_path = '';
       await A.call('admin_save_vehicle', { p });
-      if ((newPhoto || removePhoto) && oldPath) await sb.storage.from('vehicle-photos').remove([oldPath]);
+      if ((newPhoto || removePhoto) && oldPath && !A.isBundled(oldPath)) await sb.storage.from('vehicle-photos').remove([oldPath]);
       closeVehicle(); A.toast('Vehicle saved'); loadVehicles();
     } catch (ex) { err.textContent = A.errMessage(ex); err.hidden = false; }
     finally { save.disabled = false; save.textContent = 'Save vehicle'; }

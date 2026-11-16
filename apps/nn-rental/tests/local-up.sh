@@ -12,6 +12,8 @@ insert into auth.users(id, email, encrypted_password) values
   ('aaaaaaaa-0000-0000-0000-000000000001', '${ADMIN_EMAIL:-owner@local.test}', crypt('${ADMIN_PASSWORD:-local-pass-123}', gen_salt('bf')));
 insert into public.admins(user_id) values ('aaaaaaaa-0000-0000-0000-000000000001');
 SQL
+# SEED=0 starts with an empty fleet (used by the end-to-end test, which adds its own vehicles)
+if [ "${SEED:-1}" = "0" ]; then psql -qc "delete from public.vehicles"; fi
 rm -rf tests/.data && mkdir -p tests/.data
 FN_PORT=${FN_PORT:-8000}
 FN_URL=http://127.0.0.1:$FN_PORT node tests/local-supabase/server.mjs > tests/.data/server.log 2>&1 &
