@@ -112,6 +112,7 @@ test('public fleet and settings are readable', async () => {
   assert.ok(fleet.every(v => v.available_for_dates === true));
   const site = await anon(c => rpc(c, 'get_site'));
   assert.equal(site.phone_primary, '0916 506 5410');
+  assert.equal(site.facebook_url, 'https://www.facebook.com/profile.php?id=61574849875026');
 });
 
 test('input validation', async () => {

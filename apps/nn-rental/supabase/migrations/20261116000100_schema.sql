@@ -831,7 +831,8 @@ grant execute on function public.rental_days(date,date) to anon, authenticated, 
 -- ---------------------------------------------------------------------------
 -- Business details (from the N&N logo). Editable later in Admin > Settings.
 -- ---------------------------------------------------------------------------
-insert into public.site_settings(id, business_name, tagline, contact_names, phone_primary, phone_secondary, location)
+insert into public.site_settings(id, business_name, tagline, contact_names, phone_primary, phone_secondary, location, facebook_url)
 values (1, 'N&N Car and Motorcycle Rental Services', 'Safe Ride · Reliable · Affordable',
-        'Nico Engreso or Arlene Engreso', '0916 506 5410', '0927 403 4617', 'Pob. Mabinay, Negros Oriental')
+        'Nico Engreso or Arlene Engreso', '0916 506 5410', '0927 403 4617', 'Pob. Mabinay, Negros Oriental',
+        'https://www.facebook.com/profile.php?id=61574849875026')
 on conflict (id) do nothing;
