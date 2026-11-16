@@ -17,6 +17,10 @@ const site = await rpc('get_site');
 ok(site.status === 200 && site.body.business_name, 'Business details load', `${site.body.business_name} · ${site.body.phone_primary} / ${site.body.phone_secondary}`);
 ok(site.body.facebook_url === 'https://www.facebook.com/profile.php?id=61574849875026', 'Facebook link is set');
 
+ok(site.body.downpayment_percent === 30 && site.body.payment_deadline_hours === 12, 'Down payment update applied (30% within 12 hours)',
+   site.body.downpayment_percent === undefined ? 'not yet: run supabase/update-down-payment.sql' : `${site.body.downpayment_percent}% / ${site.body.payment_deadline_hours} h`);
+ok(site.body.gcash_number === undefined && site.body.bank_account_number === undefined, 'GCash/bank details are not exposed to every visitor');
+
 const fleet = await rpc('get_fleet');
 ok(fleet.status === 200 && fleet.body.length === 15, 'Fleet loads (15 vehicles)', `${fleet.body.length} found; rates set on ${fleet.body.filter(v => v.daily_rate != null).length}`);
 ok(fleet.body.every(v => v.photo_path?.startsWith('assets/fleet/')), 'Each vehicle has its bundled photo');

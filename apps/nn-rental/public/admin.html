@@ -73,7 +73,7 @@
       <header class="vh"><h1>Bookings</h1><button class="btn btn-ghost btn-sm" data-refresh>Refresh</button></header>
       <div class="filters">
         <div class="tabs" id="statusTabs" role="tablist">
-          <button data-s="" class="active">All</button><button data-s="pending">Pending</button><button data-s="approved">Approved</button>
+          <button data-s="" class="active">All</button><button data-s="pending">Pending</button><button data-s="awaiting_payment">Awaiting payment</button><button data-s="approved">Approved</button>
           <button data-s="completed">Completed</button><button data-s="rejected">Rejected</button><button data-s="cancelled">Cancelled</button><button data-s="expired">Expired</button>
         </div>
         <div class="filter-row">
@@ -90,7 +90,7 @@
       <header class="vh"><h1>Calendar</h1>
         <div class="cal-nav"><button class="btn btn-ghost btn-sm" id="calPrev" aria-label="Previous two weeks">←</button><span id="calLabel"></span><button class="btn btn-ghost btn-sm" id="calNext" aria-label="Next two weeks">→</button><button class="btn btn-ghost btn-sm" id="calToday">Today</button></div>
       </header>
-      <p class="muted legend"><i class="lg approved"></i>Approved <i class="lg pending"></i>Pending request <i class="lg off"></i>Vehicle switched off</p>
+      <p class="muted legend"><i class="lg approved"></i>Approved <i class="lg awaiting_payment"></i>Awaiting down payment <i class="lg pending"></i>Pending request <i class="lg off"></i>Vehicle switched off</p>
       <div class="cal-wrap"><div class="cal" id="calendar"></div></div>
     </section>
 
@@ -121,6 +121,20 @@
           <label class="span2">Location<input name="location" maxlength="160"></label>
           <label class="span2">Google Maps link (optional)<input name="map_url" type="url" placeholder="https://maps.app.goo.gl/..." maxlength="300"></label>
         </div>
+        <h2>Down payment</h2>
+        <p class="muted">After you approve a request, the customer pays this down payment by GCash or bank transfer and sends the receipt. You confirm it in the booking. If it isn't confirmed in time, the dates are released. Set 0% to confirm bookings right away.</p>
+        <div class="grid2">
+          <label>Down payment (%)<input name="downpayment_percent" type="number" min="0" max="100" step="1"></label>
+          <label>Hours to pay after approval<input name="payment_deadline_hours" type="number" min="1" max="168" step="1"></label>
+          <label>GCash account name<input name="gcash_name" maxlength="100" placeholder="e.g. N. E."></label>
+          <label>GCash number<input name="gcash_number" type="tel" maxlength="20" placeholder="09XX XXX XXXX"></label>
+          <label>Bank name<input name="bank_name" maxlength="100" placeholder="e.g. BDO, BPI, Landbank"></label>
+          <label>Bank account name<input name="bank_account_name" maxlength="100"></label>
+          <label class="span2">Bank account number<input name="bank_account_number" maxlength="100"></label>
+          <label class="span2">Other payment notes (optional)<textarea name="payment_instructions" rows="2" maxlength="1000" placeholder="e.g. Please put your reference number in the GCash message."></textarea></label>
+          <label class="span2">Cancellation &amp; refund policy (shown to customers)<textarea name="refund_policy" rows="3" maxlength="1500" placeholder="Leave empty to show nothing"></textarea></label>
+        </div>
+        <p class="muted">GCash and bank details are only shown to a customer whose booking you approved, not to every website visitor.</p>
         <div class="hero-edit">
           <div class="hero-prev" id="heroPreview"><span class="muted">No hero photo. The logo is shown instead.</span></div>
           <div>

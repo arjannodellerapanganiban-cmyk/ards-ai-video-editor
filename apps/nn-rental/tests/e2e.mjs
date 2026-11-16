@@ -115,7 +115,22 @@ try {
   const b3 = await book(c2, { any: 'any:motorcycle', pickup: manila(5), ret: manila(5), name: 'Ana Test', phone: '09175550003', loc: 'Mabinay public market' });
   log(`customer 3 chose "Any available motorcycle" -> ${b3.ref}`);
 
-  // ---------- admin: review + approve ----------
+  // ---------- admin: payment details for the down payment ----------
+  await admin.click('#nav [data-view="settings"]');
+  await admin.waitForSelector('#settingsForm:not([aria-busy])');
+  assert.equal(await admin.inputValue('#settingsForm [name=downpayment_percent]'), '30');
+  assert.equal(await admin.inputValue('#settingsForm [name=payment_deadline_hours]'), '12');
+  await admin.fill('#settingsForm [name=gcash_name]', 'E2E Test Name');
+  await admin.fill('#settingsForm [name=gcash_number]', '0916 000 0000');
+  await admin.fill('#settingsForm [name=bank_name]', 'E2E Test Bank');
+  await admin.fill('#settingsForm [name=bank_account_number]', '0000-1111-2222');
+  await admin.fill('#settingsForm [name=refund_policy]', 'E2E test policy text.');
+  await admin.click('#settingsForm button[type=submit]');
+  await admin.waitForSelector('#toast.show:has-text("Settings saved"), #settingsError:not([hidden])');
+  if (await admin.isVisible('#settingsError')) throw new Error('settings error: ' + await admin.textContent('#settingsError'));
+  log('down payment settings: 30% within 12 hours by default; GCash and bank details saved');
+
+  // ---------- admin: review + approve (asks for 30% down payment) ----------
   await admin.click('#nav [data-view="dashboard"]');
   await admin.waitForSelector(`#pendingList .row:has-text("${b1.ref}")`);
   assert.equal((await admin.textContent('.stat.pending b')).trim(), '3');
@@ -123,34 +138,65 @@ try {
   await shot(admin, '05-admin-dashboard', false);
   await admin.click(`#pendingList .row:has-text("${b1.ref}")`);
   await admin.waitForSelector('#approveBtn');
+  assert.match(await admin.textContent('#dpPreview'), /₱1,800 \(30% of ₱6,000\) within 12 hours/);
   await shot(admin, '06-admin-booking', false);
   await admin.click('#approveBtn');
-  await admin.waitForSelector('#drawerBody .alert:has-text("Booking approved")');
+  await admin.waitForSelector('#drawerBody .alert:has-text("Down payment of ₱1,800 requested")');
   const notice = await admin.textContent('#drawerBody .alert');
   log('admin approved ' + b1.ref + ' — notice: "' + notice.trim().replace(/\s+/g, ' ') + '"');
   assert.match(notice, /not set up|Customer notified|failed/);
   await admin.click('#drawer [data-close]');
 
-  // b2 now clashes with the approved booking: requested SUV must be disabled
+  // ---------- customer: sees what to pay, sends the receipt ----------
+  await site.fill('#trackRef', b1.ref); await site.fill('#trackPhone', '09175550001');
+  await site.click('#track button[type=submit]');
+  await site.waitForSelector('#trackResult .dp');
+  const dpText = await site.textContent('#trackResult');
+  assert.match(dpText, /down payment needed/); assert.match(dpText, /₱1,800/); assert.match(dpText, /0916 000 0000/); assert.match(dpText, /0000-1111-2222/);
+  await shot(site, '07a-customer-pay', false);
+  await site.fill('#proofRef', '5012345678901');
+  if (PHOTOS.length) await site.setInputFiles('#proofFile', PHOTOS[0]);
+  await site.click('#proofBtn');
+  await site.waitForSelector('#trackResult .dp-sent, #proofErr:not([hidden])');
+  if (await site.isVisible('#proofErr')) throw new Error('receipt error: ' + await site.textContent('#proofErr'));
+  log('customer sees ₱1,800 down payment + GCash/bank details and sends the receipt' + (PHOTOS.length ? ' (screenshot + reference no.)' : ''));
+
+  // ---------- admin: checks receipt, confirms ----------
+  await admin.click('#nav [data-view="dashboard"]');
+  await admin.waitForSelector(`#pendingList .row:has-text("${b1.ref}") .ok-chip`);
+  await admin.click(`#pendingList .row:has-text("${b1.ref}")`);
+  await admin.waitForSelector('#confirmPayBtn');
+  assert.match(await admin.textContent('#drawerBody'), /5012345678901/);
+  if (PHOTOS.length) { await admin.click('#viewProof'); await admin.waitForSelector('#proofImg img'); await admin.waitForFunction(() => document.querySelector('#proofImg img').naturalWidth > 0); }
+  await shot(admin, '06b-admin-receipt', false);
+  await admin.click('#confirmPayBtn');
+  await admin.waitForSelector('#drawerBody .alert:has-text("Down payment recorded")');
+  assert.match(await admin.textContent('#drawerBody'), /Balance: ₱4,200/);
+  log('admin viewed the receipt' + (PHOTOS.length ? ' image' : '') + ' and confirmed ₱1,800; booking confirmed, balance ₱4,200');
+  await admin.click('#drawer [data-close]');
+
+  // b2 now clashes with the confirmed booking: requested SUV must be disabled
   await admin.click('#nav [data-view="bookings"]');
   await admin.click('#statusTabs [data-s="pending"]');
   await admin.click(`#bookingList .row:has-text("${b2.ref}")`);
-  await admin.waitForSelector('#drawerBody .alert.bad:has-text("already has an approved booking")');
+  await admin.waitForSelector('#drawerBody .alert.bad:has-text("already has a booking")');
   const suvOpt = admin.locator('#assignVehicle option', { hasText: 'E2E Test SUV' });
   assert.equal(await suvOpt.getAttribute('disabled'), '', 'SUV option disabled because of the clash');
   const chosen = await admin.$eval('#assignVehicle', s => s.options[s.selectedIndex].text);
   assert.match(chosen, /E2E Test Van/);
   await admin.click('#approveBtn');
-  await admin.waitForSelector('#drawerBody .alert:has-text("Booking approved")');
+  await admin.waitForSelector('#drawerBody .alert:has-text("Down payment of ₱1,500 requested")');
   assert.match(await admin.textContent('#drawerBody'), /asked for E2E Test SUV/);
-  log(`clash detected for ${b2.ref}; admin approved it on the free van instead`);
-  // payment
-  await admin.selectOption('#payStatus', 'partial');
-  await admin.fill('#payAmount', '1000');
+  log(`clash detected for ${b2.ref}; admin approved it on the free van instead (₱1,500 down payment requested)`);
+  // customer paid the down payment in person: owner confirms without a receipt
+  await admin.fill('#dpAmount', '1500');
+  await admin.click('#confirmPayBtn');
+  await admin.waitForSelector('#drawerBody .alert:has-text("Down payment recorded")');
+  await admin.fill('#payAmount', '2000');
   await admin.click('#paySave');
   await admin.waitForSelector('#drawerBody .alert:has-text("Payment saved")');
-  assert.match(await admin.textContent('#drawerBody'), /Balance: ₱4,000/);
-  log('payment recorded: partial ₱1,000, balance ₱4,000 (van ₱2,500 × 2 days)');
+  assert.match(await admin.textContent('#drawerBody'), /Balance: ₱3,000/);
+  log('payment recorded: ₱2,000 paid, balance ₱3,000 (van ₱2,500 × 2 days)');
   await admin.click('#drawer [data-close]');
 
   // reject b3

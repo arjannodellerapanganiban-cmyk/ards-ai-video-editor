@@ -83,7 +83,12 @@ label.check input { width: 20px; height: 20px; min-height: 0; accent-color: var(
 .pill.approved, .pill.paid { background: var(--ok-soft); color: var(--ok); }
 .pill.rejected, .pill.cancelled, .pill.expired, .pill.unpaid { background: var(--bad-soft); color: var(--bad); }
 .pill.completed, .pill.refunded { background: #eef0f3; color: var(--muted); }
-.pill.partial { background: var(--info-soft); color: var(--info); }
+.pill.partial, .pill.awaiting_payment { background: var(--info-soft); color: var(--info); }
+.ok-chip { color: var(--ok); font-weight: 700; font-size: .78rem; }
+.stat.awaiting b { color: var(--info); }
+.proof-img { max-width: 100%; max-height: 420px; border-radius: 10px; border: 1px solid var(--line); }
+.sel { user-select: all; }
+.form h2 + .muted { margin-top: -6px; }
 .warn-chip { color: var(--bad); font-weight: 700; font-size: .78rem; }
 
 .filters { display: grid; gap: 10px; margin-bottom: 14px; }
@@ -98,7 +103,7 @@ label.check input { width: 20px; height: 20px; min-height: 0; accent-color: var(
 .cal-nav { display: flex; gap: 6px; align-items: center; font-weight: 700; }
 .legend { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; font-size: .85rem; }
 .lg { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
-.lg.approved { background: var(--brand); } .lg.pending { background: repeating-linear-gradient(45deg, #f0b429 0 3px, #ffe9b3 3px 6px); } .lg.off { background: #d7d9de; }
+.lg.approved { background: var(--brand); } .lg.pending { background: repeating-linear-gradient(45deg, #f0b429 0 3px, #ffe9b3 3px 6px); } .lg.off { background: #d7d9de; } .lg.awaiting_payment { background: var(--info); }
 .cal-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: var(--r); }
 .cal { display: grid; min-width: 860px; }
 .cal .c { border-bottom: 1px solid var(--line); border-right: 1px solid #f0f1f4; padding: 6px; font-size: .78rem; min-height: 46px; position: relative; }
@@ -109,6 +114,7 @@ label.check input { width: 20px; height: 20px; min-height: 0; accent-color: var(
 .cal .bar { position: absolute; top: 8px; bottom: 8px; border-radius: 6px; padding: 0 6px; display: flex; align-items: center; color: #fff; font-weight: 700; font-size: .72rem; overflow: hidden; white-space: nowrap; cursor: pointer; border: 0; font-family: var(--body); z-index: 2; }
 .cal .bar.approved { background: var(--brand); }
 .cal .bar.completed { background: #8a8f99; }
+.cal .bar.awaiting_payment { background: repeating-linear-gradient(45deg, var(--info) 0 6px, #3b6be0 6px 12px); }
 .cal .bar.pending { background: repeating-linear-gradient(45deg, #f0b429 0 6px, #f6c75c 6px 12px); color: #4a3200; top: 26px; bottom: 4px; }
 
 /* vehicles */

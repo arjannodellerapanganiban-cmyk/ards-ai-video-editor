@@ -1,7 +1,9 @@
 // Supabase Edge Function: notify
 // Sends the notifications a booking is owed, once each:
 //   * new request      -> owner (email via Resend and/or SMS via Semaphore)
-//   * approved / rejected / cancelled -> customer (email if given, and/or SMS)
+//   * approved, waiting for down payment -> customer gets the amount, deadline and GCash/bank details
+//   * receipt sent by the customer -> owner
+//   * confirmed / rejected / cancelled -> customer (email if given, and/or SMS)
 // It reads the booking with the service role and records every send in
 // public.notification_log, so calling it twice never sends twice. Callers only
 // pass a booking id; they cannot choose recipients or message text.
@@ -57,6 +59,30 @@ function buildMessage(event: string, audience: string, p: any): Msg {
   const dates = `${fmtDate(b.pickup_date)} to ${fmtDate(b.return_date)}`;
   const phone = [s.phone_primary, s.phone_secondary].filter(Boolean).join(" / ");
   const site = env("SITE_URL");
+
+  if (audience === "admin" && event === "payment_proof") {
+    const lines = [`Payment receipt sent for ${b.ref}`, `Customer: ${c.full_name} (${c.phone})`,
+      `Down payment due: ${peso(b.downpayment_due)}`, b.proof_reference ? `Reference no.: ${b.proof_reference}` : "",
+      b.proof_path ? "A receipt screenshot is attached in the dashboard." : "",
+      "Check it in the dashboard and tap \"Down payment received\" to confirm the booking.",
+      site ? `Open the dashboard: ${site.replace(/\/$/, "")}/admin.html` : ""].filter(Boolean);
+    return { subject: `Payment receipt: ${b.ref} — ${c.full_name}`, text: lines.join("\n"),
+      sms: `${biz}: ${c.full_name} sent a payment receipt for ${b.ref}${b.proof_reference ? " (ref " + b.proof_reference + ")" : ""}. Check it in the dashboard.`.slice(0, 450) };
+  }
+
+  if (event === "awaiting_payment") {
+    const deadline = new Date(b.payment_deadline).toLocaleString("en-PH", { timeZone: "Asia/Manila", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    const pay = [s.gcash_number ? `GCash: ${s.gcash_number}${s.gcash_name ? " (" + s.gcash_name + ")" : ""}` : "",
+      s.bank_account_number ? `${s.bank_name || "Bank"}: ${s.bank_account_number}${s.bank_account_name ? " (" + s.bank_account_name + ")" : ""}` : ""].filter(Boolean);
+    const lines = [`Hi ${c.full_name},`, `Your booking ${b.ref} is APPROVED.`, `Vehicle: ${vehicle}`, `Dates: ${dates}`,
+      `To confirm it, please pay the down payment of ${peso(b.downpayment_due)} (total ${peso(b.total_amount)}) by ${deadline}.`,
+      ...(pay.length ? pay : [phone ? `Call ${phone} for the payment details.` : ""]),
+      s.payment_instructions || "",
+      `Then send your receipt on our website: "Check your booking" with your reference ${b.ref}.`,
+      "If the down payment isn't received in time, the dates are released.", `— ${biz}`].filter(Boolean);
+    return { subject: `Approved: please pay the down payment for ${b.ref}`, text: lines.join("\n"),
+      sms: `${biz}: Booking ${b.ref} APPROVED. Pay ${peso(b.downpayment_due)} down payment by ${deadline}${pay.length ? " via " + pay[0] : ""}, then send the receipt on our website (Check your booking).`.slice(0, 450) };
+  }
 
   if (audience === "admin") {
     const lines = [
@@ -138,7 +164,11 @@ export async function handle(req: Request): Promise<Response> {
     { event: "submitted", audience: "admin", channel: "email", to: env("ADMIN_NOTIFY_EMAIL") || null },
     { event: "submitted", audience: "admin", channel: "sms", to: env("ADMIN_NOTIFY_PHONE") || null },
   ];
-  if (["approved", "rejected", "cancelled"].includes(p.booking.status)) {
+  if (p.booking.proof_submitted_at && p.booking.status === "awaiting_payment") {
+    jobs.push({ event: "payment_proof", audience: "admin", channel: "email", to: env("ADMIN_NOTIFY_EMAIL") || null });
+    jobs.push({ event: "payment_proof", audience: "admin", channel: "sms", to: env("ADMIN_NOTIFY_PHONE") || null });
+  }
+  if (["awaiting_payment", "approved", "rejected", "cancelled"].includes(p.booking.status)) {
     jobs.push({ event: p.booking.status, audience: "customer", channel: "email", to: p.customer.email || null });
     jobs.push({ event: p.booking.status, audience: "customer", channel: "sms", to: p.customer.phone || null });
   }

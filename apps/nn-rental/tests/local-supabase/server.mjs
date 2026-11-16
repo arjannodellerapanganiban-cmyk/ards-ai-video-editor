@@ -135,6 +135,23 @@ async function auth(req, res, url) {
 }
 
 async function storage(req, res, url) {
+  const sm = url.pathname.match(/^\/storage\/v1\/object\/sign\/([^/]+)\/(.+)$/);
+  if (sm) { // signed URLs for private buckets (admin receipt viewing)
+    const [, bucket, objPath] = sm; const name = decodeURIComponent(objPath);
+    const file = path.join(DATA, bucket, name);
+    if (req.method === 'GET') {
+      const c = verify(url.searchParams.get('token'));
+      if (!c || c.bucket !== bucket || c.name !== name || !fs.existsSync(file)) return send(res, 400, { message: 'Invalid signature' });
+      res.writeHead(200, { ...cors, 'Content-Type': 'image/' + (path.extname(file).slice(1) === 'jpg' ? 'jpeg' : path.extname(file).slice(1)) });
+      return fs.createReadStream(file).pipe(res);
+    }
+    const claims = claimsOf(req);
+    const { expiresIn = 60 } = JSON.parse((await readBody(req)).toString() || '{}');
+    const seen = await withRole(claims || { role: 'anon' }, c => c.query(`select 1 from storage.objects where bucket_id=$1 and name=$2`, [bucket, name]));
+    if (!seen.rows.length) return send(res, 400, { statusCode: '404', error: 'not_found', message: 'Object not found' });
+    const token = sign({ bucket, name, exp: Math.floor(Date.now() / 1000) + expiresIn });
+    return send(res, 200, { signedURL: `/object/sign/${bucket}/${encodeURIComponent(name).replace(/%2F/g, '/')}?token=${token}` });
+  }
   const m = url.pathname.match(/^\/storage\/v1\/object\/(public\/)?([^/]+)\/?(.*)$/);
   if (!m) return send(res, 404, { message: 'not found' });
   const [, isPublic, bucket, rawPath] = m;

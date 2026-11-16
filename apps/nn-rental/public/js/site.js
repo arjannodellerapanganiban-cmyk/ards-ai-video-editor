@@ -29,6 +29,13 @@
     }
     if (site.facebook_url) $('#fbLink').href = site.facebook_url;
     else if (site.business_name) $('#fbLink').href = 'https://www.facebook.com/search/top?q=' + encodeURIComponent(site.business_name);
+    if (site.downpayment_percent > 0) {
+      const dp = `${site.downpayment_percent}% down payment by GCash or bank transfer within ${site.payment_deadline_hours} hours`;
+      $('#fineDp').textContent = ` Once approved, a ${dp} confirms your booking.`;
+      $('#stepApprove').textContent = `We approve it, then you pay a ${site.downpayment_percent}% down payment by GCash or bank within ${site.payment_deadline_hours} hours.`;
+      $('#stepConfirm').textContent = 'Confirmed as soon as we receive your down payment.';
+      $('#nextDp').textContent = ` When we approve it, you'll need to pay a ${dp}. Check your booking below to see the amount and where to pay.`;
+    }
     $('#mapLink').href = site.map_url || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(site.location || 'Mabinay, Negros Oriental'));
     const hero = A.photoUrl(site.hero_photo_path);
     if (hero) {
@@ -229,16 +236,77 @@
     if (!ref || !phone) { out.innerHTML = '<p class="err">Enter your reference number and mobile number.</p>'; return; }
     out.textContent = 'Checking…';
     try {
-      const b = await A.call('check_booking', { p_ref: ref, p_phone: phone });
-      const label = { pending: 'Pending approval', approved: 'Confirmed', rejected: 'Not accepted', cancelled: 'Cancelled', expired: 'Expired', completed: 'Completed' }[b.status] || b.status;
-      const vehicle = b.vehicle || (b.any_category ? 'Any available ' + b.any_category : 'Any available vehicle');
-      out.innerHTML = `<div class="box"><b>${A.esc(b.ref)} · <span class="pill pill-${b.status}">${label}</span></b>
-        <span>${A.esc(vehicle)} · ${A.fmtDate(b.pickup_date)} – ${A.fmtDate(b.return_date)}</span>
-        ${b.status === 'pending' ? `<span class="muted">Waiting for the owner. Expires ${A.esc(A.fmtDateTime(b.expires_at))}.</span>` : ''}
-        ${b.total_amount && b.status === 'approved' ? `<span>Total: ${A.peso(b.total_amount)}</span>` : ''}
-        ${b.decision_reason ? `<span class="muted">Note: ${A.esc(b.decision_reason)}</span>` : ''}</div>`;
+      renderStatus(await A.call('check_booking', { p_ref: ref, p_phone: phone }), phone);
     } catch (err) { out.innerHTML = `<p class="err">${A.esc(A.errMessage(err))}</p>`; }
   });
+
+  function payDetails(p) {
+    const rows = [];
+    if (p?.gcash_number) rows.push(`<div class="pay-row"><span>GCash</span><b class="sel">${A.esc(p.gcash_number)}</b>${p.gcash_name ? `<small>${A.esc(p.gcash_name)}</small>` : ''}<button type="button" class="copy-mini" data-copy="${A.esc(p.gcash_number)}">Copy</button></div>`);
+    if (p?.bank_account_number) rows.push(`<div class="pay-row"><span>${A.esc(p.bank_name || 'Bank')}</span><b class="sel">${A.esc(p.bank_account_number)}</b>${p.bank_account_name ? `<small>${A.esc(p.bank_account_name)}</small>` : ''}<button type="button" class="copy-mini" data-copy="${A.esc(p.bank_account_number)}">Copy</button></div>`);
+    if (p?.notes) rows.push(`<p class="muted">${A.esc(p.notes)}</p>`);
+    if (!rows.length) {
+      const ph = site.phone_primary || '0916 506 5410';
+      rows.push(`<p>Please call or text <a href="${A.telHref(ph)}">${A.esc(ph)}</a> for the GCash or bank details.</p>`);
+    }
+    return rows.join('');
+  }
+
+  function renderStatus(b, phone) {
+    const out = $('#trackResult');
+    const label = { pending: 'Pending approval', awaiting_payment: 'Approved · down payment needed', approved: 'Confirmed', rejected: 'Not accepted', cancelled: 'Cancelled', expired: 'Expired', completed: 'Completed' }[b.status] || b.status;
+    const vehicle = b.vehicle || (b.any_category ? 'Any available ' + b.any_category : 'Any available vehicle');
+    const waiting = b.status === 'awaiting_payment';
+    out.innerHTML = `<div class="box"><b>${A.esc(b.ref)} · <span class="pill pill-${b.status}">${label}</span></b>
+      <span>${A.esc(vehicle)} · ${A.fmtDate(b.pickup_date)} – ${A.fmtDate(b.return_date)}</span>
+      ${b.status === 'pending' ? `<span class="muted">Waiting for the owner. Expires ${A.esc(A.fmtDateTime(b.expires_at))}.</span>` : ''}
+      ${b.total_amount && ['approved', 'awaiting_payment', 'completed'].includes(b.status) ? `<span>Total: ${A.peso(b.total_amount)}${Number(b.amount_paid) > 0 ? ` · paid ${A.peso(b.amount_paid)}` : ''}</span>` : ''}
+      ${b.decision_reason ? `<span class="muted">Note: ${A.esc(b.decision_reason)}</span>` : ''}
+      ${waiting ? `<div class="dp">
+        <p class="dp-amount">Down payment: <b>${A.peso(b.downpayment_due)}</b> <small>(${A.esc(b.downpayment_percent)}%)</small></p>
+        <p class="dp-deadline">Pay by <b>${A.esc(A.fmtDateTime(b.payment_deadline))}</b> to keep your booking. After that the dates are released.</p>
+        ${payDetails(b.payment)}
+        ${b.proof_submitted_at ? `<p class="dp-sent">✓ Receipt sent ${A.esc(A.fmtDateTime(b.proof_submitted_at))}. The owner will confirm your booking. You can send another one below if needed.</p>` : ''}
+        <div id="proofForm" class="proof" role="group" aria-label="Send payment receipt">
+          <label for="proofRef">GCash / bank reference number</label>
+          <input id="proofRef" inputmode="numeric" maxlength="60" placeholder="e.g. 5012 345 678901">
+          <label for="proofFile">Receipt screenshot <span class="opt">(optional if you entered the reference number)</span></label>
+          <input id="proofFile" type="file" accept="image/jpeg,image/png,image/webp">
+          <p class="proof-err" id="proofErr" role="alert" hidden></p>
+          <button class="btn btn-primary btn-block" type="button" id="proofBtn">Send payment receipt</button>
+        </div>
+      </div>` : ''}
+      ${b.refund_policy && ['awaiting_payment', 'approved'].includes(b.status) ? `<details class="refund"><summary>Cancellation &amp; refund policy</summary><p>${A.esc(b.refund_policy)}</p></details>` : ''}
+    </div>`;
+    out.querySelectorAll('[data-copy]').forEach(x => x.onclick = () => A.copy(x.dataset.copy));
+    // (a nested <form> is not allowed inside the status-check form, so this is a button with its own handler)
+    const pb = $('#proofBtn');
+    if (pb) pb.addEventListener('click', e => sendProof(e, b, phone));
+    $('#proofRef')?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pb.click(); } });
+  }
+
+  async function sendProof(e, b, phone) {
+    e.preventDefault();
+    const err = $('#proofErr'), btn = $('#proofBtn'), refNo = $('#proofRef').value.trim(), file = $('#proofFile').files[0];
+    err.hidden = true;
+    if (!refNo && !file) { err.textContent = 'Enter the reference number, or attach a screenshot of the receipt.'; err.hidden = false; return; }
+    btn.disabled = true; btn.textContent = file ? 'Uploading receipt…' : 'Sending…';
+    try {
+      let path = null;
+      if (file) {
+        const blob = await A.resizeImage(file);
+        path = `${b.ref}/${A.newId()}.${blob.type === 'image/webp' ? 'webp' : 'jpg'}`;
+        const { error } = await A.sb.storage.from('payment-proofs').upload(path, blob, { contentType: blob.type, upsert: false });
+        if (error) throw { message: /row-level|security|Unauthorized/i.test(error.message || '') ? 'The receipt could not be uploaded. The payment time may have ended, or 3 receipts were already sent. Please call us.' : 'The receipt could not be uploaded. Please try again.', hint: 'UPLOAD' };
+      }
+      const res = await A.call('submit_payment_proof', { p_ref: b.ref, p_phone: phone, p_reference: refNo || null, p_proof_path: path });
+      if (res?.id) A.notify(res.id); // tells the owner a receipt arrived (if notifications are set up)
+      renderStatus(await A.call('check_booking', { p_ref: b.ref, p_phone: phone }), phone);
+      A.toast('Receipt sent');
+    } catch (ex) {
+      err.textContent = A.errMessage(ex); err.hidden = false; btn.disabled = false; btn.textContent = 'Send payment receipt';
+    }
+  }
 
   if (!A.configured) {
     showError('The booking system is not connected yet. Please call us to book.');

@@ -33,6 +33,20 @@ Rules:
 - **All "today" checks use the Asia/Manila timezone.**
 - **Abuse limits:** at most 3 pending requests per phone number, at most 3 requests per phone number in 10 minutes, plus a hidden spam-trap field.
 
+## Down payment (30%, GCash or bank transfer)
+
+| Step | What happens |
+|---|---|
+| Owner approves | Status becomes **Awaiting payment**. The dates are **held** for this customer, and the down payment is calculated: 30% of the total. For a vehicle without a daily rate, the owner types the total when approving. |
+| Customer pays | Under "Check your booking", the customer sees the amount, the deadline (**12 hours**) and the GCash and bank details. They send the GCash/bank reference number and/or a receipt screenshot. |
+| Owner confirms | In the booking, the owner taps **View receipt**, then **Down payment received: confirm booking**. Status becomes **Approved**, and the amount is recorded as paid. |
+| Not paid in time | The hold expires, the status becomes **Expired** and the dates are released for other customers. |
+
+- **Settings:** the percentage, the hours, the GCash/bank details and the refund policy are all in **Admin → Settings**. Setting the percentage to 0% confirms bookings straight away.
+- **Who sees the payment details:** only customers whose booking is awaiting payment, never every visitor.
+- **Receipt privacy:** receipts go to a private storage folder that only admins can view. A customer can only upload into their own booking's folder while it's awaiting payment, at most 3 files.
+- **Existing projects:** a project that already ran `setup-all.sql` should run `supabase/update-down-payment.sql` once. It's safe to run again.
+
 ## Security
 
 - **No direct table access for visitors.** Row Level Security is on for every table, and website visitors (the `anon` key) cannot read or write any table directly. The website only calls these functions:
@@ -148,6 +162,7 @@ Then add the final website address to Supabase as described in step 3.4.
    - paste the Facebook page link
    - check the phone numbers and location
    - optionally add a Google Maps link and a wide hero photo
+   - fill in the **GCash name and number** and/or the **bank details** for down payments, and the **refund policy** if you have one
 4. Send yourself a test booking from the website, then approve it in the dashboard.
 
 ## Day-to-day use (owner)

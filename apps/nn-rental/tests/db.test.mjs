@@ -46,7 +46,7 @@ function d(offset) { // Manila date string offset days from today
 const booking = (o = {}) => ({ p_full_name: 'Test Customer', p_phone: '0917 123 4567', p_email: '', p_vehicle_id: null,
   p_any_category: null, p_pickup: d(3), p_return: d(5), p_location: 'Pob. Mabinay', p_message: '', ...o });
 
-let car1, car2, moto, seedCount;
+let car1, car2, moto, seedCount, dpDefaults;
 
 before(async () => {
   const sys = new pg.Client({ ...base, database: 'postgres' });
@@ -61,6 +61,9 @@ before(async () => {
   await admin.query(`insert into public.admins(user_id) values ($1)`, [ADMIN_ID]);
   seedCount = (await admin.query(`select count(*)::int n, count(*) filter (where category='pickup')::int p, count(*) filter (where daily_rate is null)::int r from public.vehicles`)).rows[0];
   await admin.query(`delete from public.vehicles`); // tests use their own vehicles
+  dpDefaults = (await admin.query(`select downpayment_percent, payment_deadline_hours from public.site_settings where id = 1`)).rows[0];
+  // The first tests cover direct approval (down payment switched off); the down payment tests at the end switch it on.
+  await admin.query(`update public.site_settings set downpayment_percent = 0 where id = 1`);
   const mk = (p) => asAdmin(c => rpc(c, 'admin_save_vehicle', { p: JSON.stringify(p) }));
   car1 = (await mk({ name: 'Test Car A', category: 'car', seats: 7, daily_rate: 2500, sort_order: 1 })).id;
   car2 = (await mk({ name: 'Test Car B', category: 'car', seats: 5, daily_rate: 1800, sort_order: 2 })).id;
@@ -262,4 +265,82 @@ test('service functions refuse callers without the service role', async () => {
   assert.equal(await hintOf(asAdmin(c => rpc(c, 'service_pending_notifications', { p_booking: ADMIN_ID }))), '42501');
   const r = await as('service_role', null, c => rpc(c, 'service_pending_notifications', { p_booking: ADMIN_ID }));
   assert.equal(r, null);
+});
+
+
+// ---------------------------------------------------------------------------
+// Down payment (30%, GCash / bank, confirmed by the owner)
+// ---------------------------------------------------------------------------
+test('down payment defaults: 30% and 12 hours', () => {
+  assert.deepEqual(dpDefaults, { downpayment_percent: 30, payment_deadline_hours: 12 });
+});
+
+test('down payment flow: approve -> awaiting payment (dates held) -> receipt -> confirmed', async () => {
+  await asAdmin(c => rpc(c, 'admin_save_settings', { p: JSON.stringify({ business_name: 'N&N Car and Motorcycle Rental Services', downpayment_percent: 30, payment_deadline_hours: 12,
+    gcash_name: 'N. Engreso', gcash_number: '0916 506 5410', bank_name: 'Sample Bank', bank_account_name: 'N. Engreso', bank_account_number: '000123' }) }));
+  const site = await anon(c => rpc(c, 'get_site'));
+  assert.equal(site.gcash_number, undefined, 'GCash/bank details are not shown to every visitor');
+  const van = await asAdmin(c => rpc(c, 'admin_save_vehicle', { p: JSON.stringify({ name: 'DP Van', category: 'van', seats: 15, daily_rate: '' }) }));
+  const r = await anon(c => rpc(c, 'submit_booking', booking({ p_vehicle_id: van.id, p_phone: '09170000070', p_pickup: d(130), p_return: d(132) })));
+  assert.equal(await hintOf(asAdmin(c => rpc(c, 'admin_approve_booking', { p_id: r.id }))), 'TOTAL_REQUIRED', 'no rate and no total');
+  const a = await asAdmin(c => rpc(c, 'admin_approve_booking', { p_id: r.id, p_total: 6000 }));
+  assert.equal(a.status, 'awaiting_payment');
+  assert.equal(Number(a.downpayment_due), 1800);
+  const hrs = (new Date(a.payment_deadline) - Date.now()) / 3600e3;
+  assert.ok(hrs > 11.9 && hrs <= 12, '12 hour deadline, got ' + hrs);
+  // dates are held while waiting for the down payment
+  assert.equal(await hintOf(anon(c => rpc(c, 'submit_booking', booking({ p_vehicle_id: van.id, p_phone: '09170000071', p_pickup: d(131), p_return: d(131) })))), 'VEHICLE_UNAVAILABLE');
+  // the customer sees the amount and where to pay
+  const chk = await anon(c => rpc(c, 'check_booking', { p_ref: a.ref, p_phone: '09170000070' }));
+  assert.equal(chk.status, 'awaiting_payment'); assert.equal(Number(chk.downpayment_due), 1800);
+  assert.equal(chk.payment.gcash_number, '0916 506 5410'); assert.equal(chk.payment.bank_account_number, '000123');
+  // receipt upload: only into this booking's folder, only while waiting, max 3 files
+  const put = (who, name) => hintOf(who(c => c.query(`insert into storage.objects(bucket_id, name) values ('payment-proofs', $1)`, [name])));
+  assert.equal(await put(anon, `NN-000000-AAAAA/${'a'.repeat(12)}.jpg`), '42501', 'unknown booking folder refused');
+  assert.equal(await put(anon, `${a.ref}/../x.jpg`), '42501', 'odd file names refused');
+  const proof = `${a.ref}/abcdef123456.jpg`;
+  assert.equal(await put(anon, proof), 'NO_ERROR');
+  assert.equal((await anon(c => sql(c, `select * from storage.objects where bucket_id='payment-proofs'`))).length, 0, 'visitors cannot list receipts');
+  assert.ok((await asAdmin(c => sql(c, `select * from storage.objects where bucket_id='payment-proofs'`))).length >= 1, 'admin can see receipts');
+  await put(anon, `${a.ref}/abcdef123457.jpg`); await put(anon, `${a.ref}/abcdef123458.jpg`);
+  assert.equal(await put(anon, `${a.ref}/abcdef123459.jpg`), '42501', 'at most 3 receipts per booking');
+  // sending the receipt
+  assert.equal(await hintOf(anon(c => rpc(c, 'submit_payment_proof', { p_ref: a.ref, p_phone: '09179999999', p_reference: '123', p_proof_path: null }))), 'NOT_FOUND');
+  assert.equal(await hintOf(anon(c => rpc(c, 'submit_payment_proof', { p_ref: a.ref, p_phone: '09170000070', p_reference: null, p_proof_path: null }))), 'PROOF_REQUIRED');
+  assert.equal(await hintOf(anon(c => rpc(c, 'submit_payment_proof', { p_ref: a.ref, p_phone: '09170000070', p_reference: null, p_proof_path: `${a.ref}/notuploaded1.jpg` }))), 'INVALID_PROOF');
+  const sent = await anon(c => rpc(c, 'submit_payment_proof', { p_ref: a.ref, p_phone: '09170000070', p_reference: '5012345678901', p_proof_path: proof }));
+  assert.ok(sent.proof_submitted_at);
+  const dash = await asAdmin(c => rpc(c, 'admin_dashboard'));
+  assert.ok(dash.awaiting_payment >= 1 && dash.proofs_to_check >= 1);
+  // the owner confirms -> approved
+  assert.equal(await hintOf(asAdmin(c => rpc(c, 'admin_confirm_payment', { p_id: r.id, p_amount: 0 }))), 'INVALID_PAYMENT');
+  const ok = await asAdmin(c => rpc(c, 'admin_confirm_payment', { p_id: r.id, p_amount: 1800 }));
+  assert.equal(ok.status, 'approved'); assert.equal(ok.payment_status, 'partial'); assert.equal(Number(ok.balance), 4200);
+  assert.equal(await hintOf(asAdmin(c => rpc(c, 'admin_confirm_payment', { p_id: r.id, p_amount: 1800 }))), 'INVALID_STATUS');
+});
+
+test('down payment not received in time: hold expires and dates are released', async () => {
+  const r = await anon(c => rpc(c, 'submit_booking', booking({ p_vehicle_id: car1, p_phone: '09170000080', p_pickup: d(140), p_return: d(141) })));
+  const a = await asAdmin(c => rpc(c, 'admin_approve_booking', { p_id: r.id }));
+  assert.equal(a.status, 'awaiting_payment'); assert.equal(Number(a.downpayment_due), 750, '30% of 1 day x 2500');
+  await admin.query(`update bookings set payment_deadline = now() - interval '1 minute' where id = $1`, [r.id]);
+  assert.equal(await hintOf(asAdmin(c => rpc(c, 'admin_confirm_payment', { p_id: r.id, p_amount: 750 }))), 'EXPIRED');
+  await asAdmin(c => rpc(c, 'admin_dashboard'));
+  const [{ status }] = await sql(admin, `select status from bookings where id = $1`, [r.id]);
+  assert.equal(status, 'expired');
+  const again = await anon(c => rpc(c, 'submit_booking', booking({ p_vehicle_id: car1, p_phone: '09170000081', p_pickup: d(140), p_return: d(141) })));
+  assert.equal(again.status, 'pending', 'dates are free again');
+  // a waiting booking can also be cancelled by the owner
+  const b2 = await asAdmin(c => rpc(c, 'admin_approve_booking', { p_id: again.id }));
+  const can = await asAdmin(c => rpc(c, 'admin_set_status', { p_id: b2.id, p_status: 'cancelled', p_reason: 'Customer changed plans' }));
+  assert.equal(can.status, 'cancelled');
+});
+
+test('down payment set to 0% confirms bookings directly', async () => {
+  await asAdmin(c => rpc(c, 'admin_save_settings', { p: JSON.stringify({ business_name: 'N&N Car and Motorcycle Rental Services', downpayment_percent: 0 }) }));
+  const r = await anon(c => rpc(c, 'submit_booking', booking({ p_vehicle_id: car1, p_phone: '09170000090', p_pickup: d(150), p_return: d(150) })));
+  assert.equal((await asAdmin(c => rpc(c, 'admin_approve_booking', { p_id: r.id }))).status, 'approved');
+  const st = await asAdmin(c => rpc(c, 'admin_get_settings'));
+  assert.equal(st.gcash_number, '0916 506 5410', 'partial settings save keeps the payment details');
+  assert.equal(await hintOf(anon(c => rpc(c, 'admin_get_settings'))), '42501');
 });

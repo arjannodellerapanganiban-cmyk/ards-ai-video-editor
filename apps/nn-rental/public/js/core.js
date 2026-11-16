@@ -50,6 +50,21 @@
     } catch { return { error: true }; }
   }
 
+  // Shrinks a photo before upload (max 1600px) so uploads are quick on mobile data.
+  async function resizeImage(file, max = 1600) {
+    if (!/^image\//.test(file.type)) throw { message: 'Please choose a photo (JPG, PNG or WebP).', hint: 'BAD_FILE' };
+    if (file.size > 25 * 1024 * 1024) throw { message: 'That photo is too large (over 25 MB).', hint: 'BAD_FILE' };
+    const bmp = await createImageBitmap(file).catch(() => null);
+    if (!bmp) throw { message: 'That photo could not be read. Try a screenshot in JPG or PNG.', hint: 'BAD_FILE' };
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    let blob = await new Promise(r => c.toBlob(r, 'image/webp', 0.82));
+    if (!blob || blob.type !== 'image/webp') blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+    return blob;
+  }
+  const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+
   let toastTimer;
   function toast(msg, kind = 'ok') {
     let el = document.getElementById('toast');
@@ -61,5 +76,5 @@
     try { await navigator.clipboard.writeText(text); toast('Copied'); } catch { toast('Press and hold to copy: ' + text); }
   }
 
-  window.App = { sb, configured, cfg, manilaToday, daysBetween, rentalDays, peso, fmtDate, fmtDateTime, esc, telHref, smsHref, photoUrl, isBundled, categoryLabel, CATEGORIES, errMessage, call, notify, toast, copy };
+  window.App = { sb, configured, cfg, manilaToday, daysBetween, rentalDays, peso, fmtDate, fmtDateTime, esc, telHref, smsHref, photoUrl, isBundled, categoryLabel, CATEGORIES, errMessage, call, notify, toast, copy, resizeImage, newId };
 })();

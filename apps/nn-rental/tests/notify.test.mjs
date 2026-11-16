@@ -23,7 +23,7 @@ const callFn = id => fetch('http://127.0.0.1:8001', { method: 'POST', body: JSON
 try {
   const d = n => { const x = new Date(Date.now() + 8 * 3600e3); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
   const login = await fetch(API + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { apikey: ANON_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ email: process.env.ADMIN_EMAIL || 'owner@local.test', password: process.env.ADMIN_PASSWORD || 'local-pass-123' }) }).then(r => r.json());
-  await post('/rest/v1/rpc/admin_save_vehicle', { p: { name: 'Notify Test Car', category: 'car', seats: 5, daily_rate: 1500 } }, login.access_token);
+  const car = await post('/rest/v1/rpc/admin_save_vehicle', { p: { name: 'Notify Test Car', category: 'car', seats: 5, daily_rate: 1500 } }, login.access_token);
   const b = await post('/rest/v1/rpc/submit_booking', { p_full_name: 'Notify Test', p_phone: '09175559999', p_email: 'cust@example.test', p_vehicle_id: null, p_any_category: null, p_pickup: d(100), p_return: d(101), p_location: 'Mabinay', p_message: null });
   assert.ok(b.id, JSON.stringify(b));
   let r = await callFn(b.id);
@@ -35,19 +35,34 @@ try {
   assert.equal(calls.length, 2);
   console.log('✓ new request: owner gets 1 email + 1 SMS; calling again sends nothing (no duplicates)');
   console.log('✓ calling with a booking id cannot trigger customer messages before a decision');
-  const ok = await post('/rest/v1/rpc/admin_approve_booking', { p_id: b.id }, login.access_token);
-  assert.equal(ok.status, 'approved', JSON.stringify(ok));
+  const dec = t => decodeURIComponent(t.replace(/\+/g, ' '));
+  await post('/rest/v1/rpc/admin_save_settings', { p: { business_name: 'N&N Car and Motorcycle Rental Services', gcash_name: 'Test Name', gcash_number: '09160000000' } }, login.access_token);
+  const ok = await post('/rest/v1/rpc/admin_approve_booking', { p_id: b.id, p_vehicle_id: car.id }, login.access_token);
+  assert.equal(ok.status, 'awaiting_payment', JSON.stringify(ok));
+  r = await callFn(b.id);
+  assert.deepEqual(r.sent.sort(), ['awaiting_payment|email|customer', 'awaiting_payment|sms|customer']);
+  let sms = calls.filter(c => c.url === '/sms').pop();
+  assert.match(dec(sms.body), /APPROVED\. Pay ₱450 down payment/); assert.match(dec(sms.body), /GCash: 09160000000/);
+  assert.match(sms.body, /number=09175559999/);
+  console.log('✓ after approval: customer gets email + SMS with the ₱450 down payment (30% of ₱1,500) and the GCash number');
+  const proofRes = await post('/rest/v1/rpc/submit_payment_proof', { p_ref: ok.ref, p_phone: '09175559999', p_reference: '5012345', p_proof_path: null });
+  assert.equal(proofRes.id, b.id);
+  r = await callFn(b.id);
+  assert.deepEqual(r.sent.sort(), ['payment_proof|email|admin', 'payment_proof|sms|admin']);
+  assert.match(dec(calls.filter(c => c.url === '/sms').pop().body), /sent a payment receipt.*ref 5012345/);
+  console.log('✓ customer sends a receipt: owner gets email + SMS');
+  const conf = await post('/rest/v1/rpc/admin_confirm_payment', { p_id: b.id, p_amount: 450 }, login.access_token);
+  assert.equal(conf.status, 'approved', JSON.stringify(conf));
   r = await callFn(b.id);
   assert.deepEqual(r.sent.sort(), ['approved|email|customer', 'approved|sms|customer']);
-  const sms = calls.filter(c => c.url === '/sms').pop();
-  assert.match(decodeURIComponent(sms.body.replace(/\+/g, ' ')), /CONFIRMED/);
-  assert.match(sms.body, /number=09175559999/);
+  sms = calls.filter(c => c.url === '/sms').pop();
+  assert.match(dec(sms.body), /CONFIRMED/);
   r = await callFn(b.id);
   assert.equal(r.sent.length, 0);
-  console.log('✓ after approval: customer gets 1 email + 1 SMS saying CONFIRMED, sent once');
+  console.log('✓ owner confirms the down payment: customer gets CONFIRMED by email + SMS, each sent once');
   const detail = await post('/rest/v1/rpc/admin_get_booking', { p_id: b.id }, login.access_token);
-  assert.equal(detail.notifications.filter(n => n.status === 'sent').length, 4);
-  console.log('✓ all 4 sends are recorded in the booking\'s notification log');
+  assert.equal(detail.notifications.filter(n => n.status === 'sent').length, 8);
+  console.log('✓ all 8 sends are recorded in the booking\'s notification log');
   console.log('NOTIFY TEST PASSED (fake provider)');
 } catch (e) { console.error('NOTIFY TEST FAILED', e); process.exitCode = 1; }
 finally { fn.kill(); fake.close(); }

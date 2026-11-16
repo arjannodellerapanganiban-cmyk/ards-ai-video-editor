@@ -29,6 +29,7 @@
     } catch (e) { showLogin(A.errMessage(e)); return; }
     const { data } = await sb.auth.getUser();
     $('#whoami').textContent = data?.user?.email || '';
+    try { state.settings = await A.call('admin_get_settings'); } catch { /* settings view will retry */ }
     $('#authView').hidden = true; $('#appView').hidden = false;
     show(location.hash.slice(1) || 'dashboard');
   }
@@ -77,14 +78,15 @@
   });
 
   const fail = e => A.toast(A.errMessage(e), 'bad');
-  const pill = (s, label) => `<span class="pill ${esc(s)}">${esc(label || s)}</span>`;
+  const pill = (s, label) => `<span class="pill ${esc(s)}">${esc(label || String(s).replace('_', ' '))}</span>`;
+  const dpPct = () => Number(state.settings?.downpayment_percent ?? 30);
   const vehicleLabel = b => b.vehicle?.name || b.requested_vehicle?.name || (b.any_category ? 'Any ' + b.any_category : 'Any available');
 
   function rowHtml(b) {
     return `<button class="row" type="button" data-open="${b.id}">
       <span class="ref">${esc(b.ref)}<small>${esc(A.fmtDateTime(b.created_at))}</small></span>
       <span class="who"><b>${esc(b.customer?.full_name)}</b><small>${esc(b.customer?.phone)}</small></span>
-      <span class="c-veh">${esc(vehicleLabel(b))}${b.wants_any && !b.vehicle ? '<small>Customer chose "any"</small>' : ''}${b.has_conflict ? '<small class="warn-chip">Dates clash with an approved booking</small>' : ''}</span>
+      <span class="c-veh">${esc(vehicleLabel(b))}${b.wants_any && !b.vehicle ? '<small>Customer chose "any"</small>' : ''}${b.has_conflict ? '<small class="warn-chip">Dates clash with another booking</small>' : ''}${b.status === 'awaiting_payment' ? (b.proof_submitted_at ? '<small class="ok-chip">Receipt sent: check and confirm</small>' : `<small>Down payment ${A.peso(b.downpayment_due)} due ${esc(A.fmtDateTime(b.payment_deadline))}</small>`) : ''}</span>
       <span class="c-date">${esc(A.fmtDate(b.pickup_date, { year: undefined }))} – ${esc(A.fmtDate(b.return_date))}<small>${b.days} day${b.days > 1 ? 's' : ''}</small></span>
       <span class="c-status">${pill(b.status)}</span>
       <span class="c-pay">${['approved', 'completed'].includes(b.status) ? pill(b.payment_status) : ''}</span>
@@ -95,11 +97,14 @@
   // ---------------- dashboard ----------------
   async function loadDashboard() {
     try {
-      const [s, pend, recent] = await Promise.all([A.call('admin_dashboard'), A.call('admin_list_bookings', { p_status: 'pending', p_limit: 10 }), A.call('admin_list_bookings', { p_limit: 8 })]);
-      const cards = [['Total bookings', s.total, '', 'bookings', ''], ['Pending', s.pending, 'pending', 'bookings', 'pending'], ['Approved', s.approved, 'approved', 'bookings', 'approved'],
+      const [s, pend, waiting, recent] = await Promise.all([A.call('admin_dashboard'), A.call('admin_list_bookings', { p_status: 'pending', p_limit: 10 }),
+        A.call('admin_list_bookings', { p_status: 'awaiting_payment', p_limit: 20 }), A.call('admin_list_bookings', { p_limit: 8 })]);
+      pend.rows = waiting.rows.filter(b => b.proof_submitted_at).concat(pend.rows);
+      const cards = [['Pending', s.pending, 'pending', 'bookings', 'pending'], ['Awaiting payment' + (s.proofs_to_check ? ` · ${s.proofs_to_check} receipt${s.proofs_to_check > 1 ? 's' : ''} to check` : ''), s.awaiting_payment, 'awaiting', 'bookings', 'awaiting_payment'], ['Approved', s.approved, 'approved', 'bookings', 'approved'],
         ['Unpaid / partial', s.unpaid, 'unpaid', 'bookings', 'approved'], ['Out today', s.out_today, '', 'calendar', ''], ['Vehicles available', `${s.vehicles_available}/${s.vehicles}`, '', 'vehicles', '']];
       $('#stats').innerHTML = cards.map(([l, n, cls, go, st]) => `<button class="stat ${cls}" data-goto="${go}" data-status="${st}"><b>${esc(n)}</b><span>${l}</span></button>`).join('');
-      $('#navPending').hidden = !s.pending; $('#navPending').textContent = s.pending;
+      const todo = s.pending + (s.proofs_to_check || 0);
+      $('#navPending').hidden = !todo; $('#navPending').textContent = todo;
       $('#pendingList').innerHTML = pend.rows.length ? pend.rows.map(rowHtml).join('') : '<div class="empty">No requests waiting. New requests will show up here.</div>';
       $('#recentList').innerHTML = recent.rows.length ? recent.rows.map(rowHtml).join('') : '<div class="empty">No bookings yet. Share your website link to start receiving requests.</div>';
       bindRows($('#view-dashboard'));
@@ -144,13 +149,14 @@
     $('#dStatus').innerHTML = pill(b.status) + (['approved', 'completed'].includes(b.status) ? ' ' + pill(b.payment_status) : '');
     const c = b.customer;
     const free = b.candidates.filter(v => v.free);
-    const pending = b.status === 'pending';
+    const pending = b.status === 'pending', waiting = b.status === 'awaiting_payment';
     const expiresSoon = pending && (new Date(b.expires_at) - Date.now()) < 6 * 3600e3;
     const smsText = encodeURIComponent(`Hi ${c.full_name}, this is N&N Rentals about your booking ${b.ref}.`);
     $('#drawerBody').innerHTML = `
       ${notice ? `<div class="alert ${notice.kind}">${notice.html}</div>` : ''}
       ${pending ? `<div class="alert ${expiresSoon ? 'bad' : 'warn'}">Waiting for your decision. Expires ${esc(A.fmtDateTime(b.expires_at))}.</div>` : ''}
-      ${b.has_conflict ? '<div class="alert bad">The requested vehicle already has an approved booking on these dates. Assign another vehicle or reject.</div>' : ''}
+      ${b.has_conflict ? '<div class="alert bad">The requested vehicle already has a booking on these dates. Assign another vehicle or reject.</div>' : ''}
+      ${waiting ? `<div class="alert ${b.proof_submitted_at ? 'ok' : 'info'}">${b.proof_submitted_at ? 'The customer sent a payment receipt. Check it, then confirm below.' : `Waiting for the ${A.peso(b.downpayment_due)} down payment. If it isn't confirmed by ${esc(A.fmtDateTime(b.payment_deadline))}, the dates are released automatically.`}</div>` : ''}
       <div class="box"><h3>Customer</h3>
         <dl class="kv"><dt>Name</dt><dd>${esc(c.full_name)}</dd><dt>Mobile</dt><dd>${esc(c.phone)}</dd>${c.email ? `<dt>Email</dt><dd>${esc(c.email)}</dd>` : ''}</dl>
         <div class="acts-row"><a class="btn btn-ghost btn-sm" href="${A.telHref(c.phone)}">Call</a><a class="btn btn-ghost btn-sm" href="${A.smsHref(c.phone)}?body=${smsText}">Text</a>${c.email ? `<a class="btn btn-ghost btn-sm" href="mailto:${esc(c.email)}?subject=${encodeURIComponent('Your booking ' + b.ref)}">Email</a>` : ''}</div>
@@ -162,7 +168,7 @@
           <dt>Dates</dt><dd>${esc(A.fmtDate(b.pickup_date))} – ${esc(A.fmtDate(b.return_date))} · ${b.days} day${b.days > 1 ? 's' : ''}</dd>
           <dt>Pick-up</dt><dd>${esc(b.pickup_location)}</dd>
           ${b.message ? `<dt>Message</dt><dd>${esc(b.message)}</dd>` : ''}
-          <dt>${b.status === 'approved' || b.status === 'completed' ? 'Total' : 'Estimate'}</dt><dd>${b.total_amount != null ? A.peso(b.total_amount) + (b.daily_rate != null ? ` <span class="muted">(${A.peso(b.daily_rate)}/day)</span>` : '') : (['approved', 'completed'].includes(b.status) ? 'No price yet. Enter the total under Payment.' : 'Set when you approve (vehicles without a rate: enter the total after approving)')}</dd>
+          <dt>${['approved', 'completed', 'awaiting_payment'].includes(b.status) ? 'Total' : 'Estimate'}</dt><dd>${b.total_amount != null ? A.peso(b.total_amount) + (b.daily_rate != null ? ` <span class="muted">(${A.peso(b.daily_rate)}/day)</span>` : '') : (['approved', 'completed'].includes(b.status) ? 'No price yet. Enter the total under Payment.' : 'Set when you approve (vehicles without a rate: enter the total after approving)')}</dd>
           ${b.decision_reason ? `<dt>Reason</dt><dd>${esc(b.decision_reason)}</dd>` : ''}
           <dt>Submitted</dt><dd>${esc(A.fmtDateTime(b.created_at))}</dd>
         </dl>
@@ -171,8 +177,19 @@
         <label>Assign vehicle
           <select id="assignVehicle">${b.candidates.map(v => `<option value="${v.id}" ${v.free ? '' : 'disabled'} ${(b.vehicle?.id === v.id && v.free) ? 'selected' : ''}>${esc(v.name)}${v.daily_rate == null ? '' : ' · ' + A.peso(v.daily_rate) + '/day'}${v.free ? '' : (v.is_available ? ' — booked' : ' — switched off')}</option>`).join('')}</select>
         </label>
+        <label>Total price (₱)<input id="approveTotal" type="number" min="0" step="1" placeholder="Required for vehicles without a daily rate"></label>
+        <p class="muted" id="dpPreview"></p>
         ${free.length ? '' : '<div class="alert bad">No vehicle is free for these dates.</div>'}
-        <div class="acts-row"><button class="btn btn-ok" id="approveBtn" ${free.length ? '' : 'disabled'}>Approve booking</button><button class="btn btn-danger" id="rejectBtn">Reject</button></div>
+        <div class="acts-row"><button class="btn btn-ok" id="approveBtn" ${free.length ? '' : 'disabled'}>${dpPct() > 0 ? `Approve &amp; request ${dpPct()}% down payment` : 'Approve booking'}</button><button class="btn btn-danger" id="rejectBtn">Reject</button></div>
+      </div>` : ''}
+      ${waiting ? `<div class="box"><h3>Down payment</h3>
+        <dl class="kv"><dt>Due</dt><dd>${A.peso(b.downpayment_due)} <span class="muted">(${A.peso(b.total_amount)} total)</span></dd>
+          <dt>Deadline</dt><dd>${esc(A.fmtDateTime(b.payment_deadline))}</dd>
+          <dt>Reference no.</dt><dd>${b.proof_reference ? `<span class="sel">${esc(b.proof_reference)}</span>` : '<span class="muted">Not sent yet</span>'}</dd>
+          <dt>Receipt</dt><dd>${b.proof_path ? '<button class="btn btn-ghost btn-sm" id="viewProof">View receipt</button>' : '<span class="muted">No screenshot yet</span>'}</dd></dl>
+        <div id="proofImg"></div>
+        <label>Amount received (₱)<input id="dpAmount" type="number" min="1" step="1" value="${Number(b.downpayment_due) || ''}"></label>
+        <div class="acts-row"><button class="btn btn-ok" id="confirmPayBtn">Down payment received: confirm booking</button><button class="btn btn-danger" id="cancelBtn">Cancel booking</button></div>
       </div>` : ''}
       ${['approved', 'completed'].includes(b.status) ? `<div class="box"><h3>Payment</h3>
         <div class="grid2">
@@ -191,6 +208,24 @@
 
     const on = (id, fn) => { const n = $('#' + id); if (n) n.onclick = fn; };
     on('approveBtn', () => act('approve'));
+    on('confirmPayBtn', () => act('confirm'));
+    on('viewProof', async () => {
+      const { data, error } = await sb.storage.from('payment-proofs').createSignedUrl(b.proof_path, 600);
+      if (error || !data?.signedUrl) { fail({ message: 'The receipt could not be opened. Please try again.', hint: 'PROOF' }); return; }
+      $('#proofImg').innerHTML = `<a href="${esc(data.signedUrl)}" target="_blank" rel="noopener"><img class="proof-img" src="${esc(data.signedUrl)}" alt="Payment receipt sent by the customer"></a>`;
+    });
+    const sel = $('#assignVehicle'), tot = $('#approveTotal');
+    const preview = () => {
+      if (!sel) return;
+      const v = b.candidates.find(x => x.id === sel.value);
+      const rateTotal = v && v.daily_rate != null ? v.daily_rate * b.days : null;
+      tot.placeholder = rateTotal != null ? `${A.peso(rateTotal)} from the daily rate (type to change)` : 'Required: this vehicle has no daily rate';
+      const total = tot.value !== '' ? Number(tot.value) : rateTotal;
+      $('#dpPreview').textContent = dpPct() > 0
+        ? (total != null ? `Customer pays ${A.peso(Math.round(total * dpPct() / 100))} (${dpPct()}% of ${A.peso(total)}) within ${state.settings?.payment_deadline_hours ?? 12} hours to confirm.` : 'Enter the total price to calculate the down payment.')
+        : (total != null ? `Total ${A.peso(total)}.` : '');
+    };
+    if (sel) { sel.onchange = preview; tot.oninput = preview; preview(); }
     on('rejectBtn', () => ask('Reject this request?', 'The customer will be told it could not be accepted.', true, r => act('rejected', r)));
     on('cancelBtn', () => ask('Cancel this booking?', 'The dates become free for other customers.', true, r => act('cancelled', r)));
     on('completeBtn', () => ask('Mark as completed?', 'Use this after the vehicle is returned.', false, () => act('completed')));
@@ -204,14 +239,19 @@
     const b = state.current; if (!b) return;
     const btns = $$('#drawerBody .btn'); btns.forEach(x => x.disabled = true);
     try {
-      if (kind === 'approve') await A.call('admin_approve_booking', { p_id: b.id, p_vehicle_id: $('#assignVehicle')?.value || null });
-      else await A.call('admin_set_status', { p_id: b.id, p_status: kind, p_reason: reason || null });
+      if (kind === 'approve') {
+        const t = $('#approveTotal')?.value;
+        var res = await A.call('admin_approve_booking', { p_id: b.id, p_vehicle_id: $('#assignVehicle')?.value || null, p_total: t ? Number(t) : null });
+      } else if (kind === 'confirm') {
+        res = await A.call('admin_confirm_payment', { p_id: b.id, p_amount: Number($('#dpAmount').value || 0) });
+      } else res = await A.call('admin_set_status', { p_id: b.id, p_status: kind, p_reason: reason || null });
     } catch (e) {
       btns.forEach(x => x.disabled = false);
       const fresh = await A.call('admin_get_booking', { p_id: b.id }).catch(() => b);
       renderBooking(fresh, { kind: 'bad', html: esc(A.errMessage(e)) }); return;
     }
-    let notice = { kind: 'ok', html: { approve: 'Booking approved.', rejected: 'Request rejected.', cancelled: 'Booking cancelled.', completed: 'Marked as completed.' }[kind] };
+    let notice = { kind: 'ok', html: { approve: res.status === 'awaiting_payment' ? `Approved. Down payment of ${A.peso(res.downpayment_due)} requested; the customer has until ${esc(A.fmtDateTime(res.payment_deadline))}.` : 'Booking approved.',
+      confirm: 'Down payment recorded. The booking is confirmed.', rejected: 'Request rejected.', cancelled: 'Booking cancelled.', completed: 'Marked as completed.' }[kind] };
     if (kind !== 'completed') {
       const n = await A.notify(b.id);
       const phone = esc(b.customer.phone);
@@ -391,18 +431,20 @@
 
   // ---------------- settings ----------------
   const sf = $('#settingsForm');
+  const SETTINGS_FIELDS = ['business_name', 'contact_names', 'phone_primary', 'phone_secondary', 'facebook_url', 'location', 'map_url',
+    'downpayment_percent', 'payment_deadline_hours', 'gcash_name', 'gcash_number', 'bank_name', 'bank_account_name', 'bank_account_number', 'payment_instructions', 'refund_policy'];
   async function loadSettings() {
     const fields = [...sf.elements];
     fields.forEach(x => x.disabled = true); sf.setAttribute('aria-busy', 'true');
     try {
-      state.settings = await A.call('get_site');
-      ['business_name', 'contact_names', 'phone_primary', 'phone_secondary', 'facebook_url', 'location', 'map_url'].forEach(n => sf.elements[n].value = state.settings[n] || '');
+      state.settings = await A.call('admin_get_settings');
+      SETTINGS_FIELDS.forEach(n => sf.elements[n].value = state.settings[n] ?? '');
       heroPreview(A.photoUrl(state.settings.hero_photo_path));
     } catch (e) { fail(e); }
     finally { fields.forEach(x => x.disabled = false); sf.removeAttribute('aria-busy'); }
   }
   function heroPreview(url) { const p = $('#heroPreview'); p.style.backgroundImage = url ? `url("${url}")` : ''; p.innerHTML = url ? '' : '<span class="muted">No hero photo. The logo is shown instead.</span>'; $('#heroRemove').hidden = !url; }
-  const settingsPayload = extra => ({ ...Object.fromEntries(['business_name', 'contact_names', 'phone_primary', 'phone_secondary', 'facebook_url', 'location', 'map_url'].map(n => [n, sf.elements[n].value.trim()])), ...extra });
+  const settingsPayload = extra => ({ ...Object.fromEntries(SETTINGS_FIELDS.map(n => [n, sf.elements[n].value.trim()])), ...extra });
   sf.addEventListener('submit', async e => {
     e.preventDefault(); $('#settingsError').hidden = true;
     try { state.settings = await A.call('admin_save_settings', { p: settingsPayload({}) }); A.toast('Settings saved'); }

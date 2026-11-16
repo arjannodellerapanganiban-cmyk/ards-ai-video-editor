@@ -112,7 +112,7 @@
           <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
           <p class="form-error" id="formError" role="alert" hidden></p>
           <button class="btn btn-primary btn-lg btn-block" type="submit" id="submitBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21 23 12 2 3v7l15 2-15 2v7Z"/></svg><span>Send booking request</span></button>
-          <p class="fine">Sending a request does not confirm a booking. The owner checks availability and confirms or declines. Requests not answered within 48 hours expire automatically.</p>
+          <p class="fine">Sending a request does not confirm a booking. The owner checks availability and confirms or declines. Requests not answered within 48 hours expire automatically.<span id="fineDp"></span></p>
         </form>
 
         <div class="success" id="success" hidden tabindex="-1">
@@ -121,7 +121,7 @@
           <p>Your booking request is <b class="pill pill-pending">Pending</b> until the owner approves it.</p>
           <div class="ref-box"><span>Reference number</span><b id="refNo"></b><button type="button" class="btn btn-ghost btn-sm" id="copyRef">Copy</button></div>
           <dl class="summary" id="summary"></dl>
-          <p class="next">What happens next: we will call or text <b id="sPhone"></b> to confirm. If you don't hear from us by <b id="sExpires"></b>, the request expires and you can send a new one or call us.</p>
+          <p class="next">What happens next: we will call or text <b id="sPhone"></b> to confirm. If you don't hear from us by <b id="sExpires"></b>, the request expires and you can send a new one or call us.<span id="nextDp"></span></p>
           <div class="success-actions">
             <a class="btn btn-outline call-link" href="tel:09165065410" data-tel="primary">Call us</a>
             <button class="btn btn-primary" type="button" id="newRequest">Send another request</button>
@@ -135,8 +135,8 @@
           <li><b>Choose a vehicle</b><span>Pick one, or choose "Any available".</span></li>
           <li><b>Select your dates</b><span>Pick-up and return dates.</span></li>
           <li><b>Send your request</b><span>You get a reference number right away.</span></li>
-          <li><b>Owner approval</b><span>We check availability and approve or decline.</span></li>
-          <li><b>Booking confirmed</b><span>We call or text you once it's approved.</span></li>
+          <li><b>Owner approval</b><span id="stepApprove">We check availability and approve or decline.</span></li>
+          <li><b>Booking confirmed</b><span id="stepConfirm">We call or text you once it's approved.</span></li>
         </ol>
         <form class="track" id="track" novalidate>
           <h3>Check your booking</h3>
