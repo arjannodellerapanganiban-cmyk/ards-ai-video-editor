@@ -801,6 +801,10 @@ end $$;
 -- ---------------------------------------------------------------------------
 revoke execute on all functions in schema public from public, anon, authenticated;
 
+-- The API roles must be able to see the schema to call the functions below
+-- (needed when "Automatically expose new tables" is turned off in Supabase).
+grant usage on schema public to anon, authenticated, service_role;
+
 grant execute on function public.get_site()                           to anon, authenticated;
 grant execute on function public.get_fleet(date, date)                to anon, authenticated;
 grant execute on function public.submit_booking(text,text,text,uuid,text,date,date,text,text,text) to anon, authenticated;
