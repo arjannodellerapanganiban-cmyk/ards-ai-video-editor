@@ -53,7 +53,7 @@ Rules:
 2. Go to **Database → Extensions** and enable **pg_cron**. It runs the expiry job every 15 minutes. Without it, requests still expire whenever the site or dashboard is used.
 
 ### 2. Create the database
-**Option A: SQL editor (no tools needed).** Open **SQL Editor** in the Supabase dashboard. Paste and run each file in `supabase/migrations/` in name order:
+**Option A: SQL editor (no tools needed).** Open **SQL Editor** in the Supabase dashboard. Paste the whole of `supabase/setup-all.sql` and click **Run**. It's safe to run again. It contains these files, in this order:
 1. `20261116000100_schema.sql`
 2. `20261116000200_storage.sql`
 3. `20261116000300_expiry_job.sql`
