@@ -1,0 +1,371 @@
+<title>ARSHI Digital Creative Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="ARSHI Digital Creative Studio: website development, landing page design, professional video editing, digital marketing, content creation and branding.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: dark studio stage. Split hero (logo + tagline | work reel), an edit-timeline strip as the signature, 3x2 service grid, 4-step process, contact pair, footer. Single dark theme by design (brand identity). */
+:root{
+  --black:#05060c; --night:#0a0d1c; --navy:#0f1636; --navy-2:#162050;
+  --electric:#2f7bff; --cyan:#3fb8ff; --purple:#7b4dff; --violet:#a07bff;
+  --text:#eef1ff; --soft:#aab2d6; --dim:#6d769e; --line:rgba(160,175,255,.14);
+  --grad:linear-gradient(100deg,var(--cyan) 0%,var(--electric) 40%,var(--purple) 100%);
+  --display:"Sora","Segoe UI",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:18px; --max:1200px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--black);color:var(--text);font:400 16px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--black)}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;height:auto;display:block}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.02em}
+p{margin:0}
+.wrap{max-width:var(--max);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.label{font:500 .74rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--cyan)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:6px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:.65em;padding:.95em 1.5em;border-radius:999px;font:600 .95rem/1 var(--display);letter-spacing:.01em;border:1px solid transparent;cursor:pointer;transition:transform .2s,box-shadow .25s,border-color .2s,background .2s}
+.btn svg{width:18px;height:18px;flex:none}
+.btn-primary{background:var(--grad);color:#fff;box-shadow:0 12px 36px -12px rgba(63,120,255,.75)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 18px 44px -12px rgba(123,77,255,.8)}
+.btn-ghost{border-color:var(--line);color:var(--text);background:rgba(255,255,255,.03)}
+.btn-ghost:hover{border-color:var(--electric);background:rgba(47,123,255,.08)}
+
+/* header */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(5,6,12,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:20px;height:72px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{height:34px!important;width:auto}
+.brand b{font:700 1.05rem/1 var(--display);letter-spacing:.32em}
+.brand small{display:block;font:500 .58rem/1 var(--mono);letter-spacing:.22em;color:var(--soft);margin-top:5px}
+.nav ul{display:flex;gap:30px;list-style:none;margin:0;padding:0;font-size:.92rem;color:var(--soft)}
+.nav ul a:hover{color:var(--text)}
+.nav .btn{padding:.75em 1.2em;font-size:.85rem}
+
+/* hero */
+.hero{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(80% 90% at 85% 10%,rgba(123,77,255,.22),transparent 60%),radial-gradient(60% 80% at 0% 100%,rgba(47,123,255,.18),transparent 60%),var(--night)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(70% 70% at 50% 40%,#000,transparent);-webkit-mask-image:radial-gradient(70% 70% at 50% 40%,#000,transparent);opacity:.45}
+.swoosh{position:absolute;z-index:-1;right:-12%;top:-30%;width:70%;aspect-ratio:1;border-radius:50%;border:2px solid transparent;border-top-color:rgba(63,184,255,.5);border-left-color:rgba(123,77,255,.35);transform:rotate(-24deg);filter:drop-shadow(0 0 18px rgba(63,140,255,.5))}
+.hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;padding-block:72px 40px}
+.hero-logo{width:min(320px,70%);margin-bottom:34px}
+.hero h1{font-size:clamp(2.4rem,5.4vw,4.3rem);line-height:1.04;font-weight:700}
+.hero h1 span{display:block}
+.hero .sub{color:var(--soft);font-size:1.12rem;max-width:34em;margin-top:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.chip{font:500 .8rem/1 var(--body);padding:.6em .95em;border-radius:999px;border:1px solid var(--line);color:var(--soft);background:rgba(255,255,255,.02)}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+
+.reel{position:relative}
+.reel-frame{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 90px -30px rgba(47,90,255,.55),0 0 0 1px rgba(123,77,255,.15) inset;background:var(--navy)}
+.reel-frame img{width:100%;aspect-ratio:1150/365;object-fit:cover;transform:scale(1.02)}
+.reel-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;font:500 .72rem/1 var(--mono);color:var(--dim);border-top:1px solid var(--line);background:rgba(5,6,12,.6)}
+.rec{display:inline-flex;align-items:center;gap:8px;color:var(--soft)}
+.rec::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 10px #ff4d6d;animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.reel-tags{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.reel-tags span{font:500 .72rem/1.2 var(--mono);color:var(--soft);padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(15,22,54,.6);text-align:center}
+
+/* timeline — the signature strip */
+.timeline{padding-block:8px 72px}
+.tl{position:relative;border:1px solid var(--line);border-radius:var(--r);background:rgba(10,13,28,.85);padding:14px 16px 16px;overflow:hidden}
+.tl-ruler{display:flex;justify-content:space-between;font:400 .68rem/1 var(--mono);color:var(--dim);padding:0 0 10px 92px;border-bottom:1px dashed var(--line)}
+.track{display:grid;grid-template-columns:80px 1fr;gap:12px;align-items:center;margin-top:10px}
+.track > span{font:500 .7rem/1 var(--mono);color:var(--dim);letter-spacing:.08em}
+.lane{position:relative;height:30px}
+.clip{position:absolute;top:0;bottom:0;border-radius:7px;display:flex;align-items:center;padding:0 10px;font:600 .72rem/1 var(--body);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c1{background:linear-gradient(90deg,#1d4fd6,#2f7bff)}
+.c2{background:linear-gradient(90deg,#5a33d6,#7b4dff)}
+.c3{background:linear-gradient(90deg,#1f8fd9,#3fb8ff);color:#04122a}
+.c4{background:repeating-linear-gradient(90deg,rgba(160,123,255,.55) 0 3px,transparent 3px 6px);border:1px solid rgba(160,123,255,.4)}
+.playhead{position:absolute;top:6px;bottom:6px;left:108px;width:2px;background:#fff;box-shadow:0 0 12px var(--cyan);animation:play 14s linear infinite}
+.playhead::before{content:"";position:absolute;top:-2px;left:-6px;border:7px solid transparent;border-top:9px solid #fff}
+@keyframes play{from{left:108px}to{left:calc(100% - 20px)}}
+
+/* sections */
+section{padding-block:96px}
+.head{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:end;margin-bottom:48px}
+.head h2{font-size:clamp(2rem,3.8vw,3rem);line-height:1.08;margin-top:14px;font-weight:700}
+.head p{color:var(--soft);max-width:34em}
+
+.services{background:var(--black)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{position:relative;padding:30px 28px 28px;border-radius:var(--r);background:linear-gradient(180deg,rgba(22,32,80,.55),rgba(10,13,28,.9));border:1px solid var(--line);transition:transform .3s,border-color .3s;overflow:hidden;min-width:0}
+.card::after{content:"";position:absolute;inset:auto -30% -60% auto;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(123,77,255,.28),transparent);opacity:0;transition:opacity .4s}
+.card:hover{transform:translateY(-5px);border-color:rgba(63,140,255,.45)}
+.card:hover::after{opacity:1}
+.ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:rgba(47,123,255,.12);border:1px solid rgba(63,140,255,.3);color:var(--cyan)}
+.ico svg{width:24px;height:24px}
+.card h3{font-size:1.25rem;font-weight:600;margin:22px 0 10px}
+.card p{color:var(--soft);font-size:.95rem}
+.card ul{list-style:none;padding:0;margin:18px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.card li{font:500 .7rem/1 var(--mono);color:var(--violet);padding:6px 9px;border-radius:999px;background:rgba(123,77,255,.12)}
+
+.process{background:var(--night);border-block:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;counter-reset:s;border-top:1px solid var(--line)}
+.step{padding:28px 24px 8px 0;position:relative;min-width:0}
+.step::before{counter-increment:s;content:"0" counter(s);display:block;font:500 .78rem/1 var(--mono);color:var(--cyan);margin-bottom:22px}
+.step::after{content:"";position:absolute;top:-5px;left:0;width:9px;height:9px;border-radius:50%;background:var(--electric);box-shadow:0 0 12px var(--electric)}
+.step h3{font-size:1.15rem;font-weight:600;margin-bottom:8px}
+.step p{color:var(--soft);font-size:.93rem}
+
+.band{padding-block:0}
+.band-in{position:relative;overflow:hidden;border-radius:28px;padding:64px 56px;background:radial-gradient(60% 120% at 100% 0%,rgba(123,77,255,.55),transparent 60%),radial-gradient(60% 120% at 0% 100%,rgba(47,123,255,.5),transparent 60%),var(--navy);border:1px solid rgba(123,77,255,.3);display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center}
+.band-in img{position:absolute;right:-40px;bottom:-60px;width:320px;opacity:.08;pointer-events:none}
+.band h2{font-size:clamp(1.9rem,3.6vw,2.9rem);line-height:1.1;font-weight:700}
+.band p{color:var(--soft);margin-top:12px;font-size:1.05rem}
+
+.contact .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.ccard{padding:34px 32px;border-radius:var(--r);border:1px solid var(--line);background:rgba(15,22,54,.55);display:flex;flex-direction:column;gap:16px;min-width:0}
+.ccard .ico{background:rgba(123,77,255,.14);border-color:rgba(160,123,255,.35);color:var(--violet)}
+.ccard h3{font-size:1.35rem;font-weight:600}
+.ccard p{color:var(--soft)}
+.addr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--black);border:1px solid var(--line);font:500 .9rem/1.3 var(--mono);color:var(--text);word-break:break-all;user-select:all}
+.addr span{flex:1;min-width:0}
+.copy{font:600 .75rem/1 var(--body);color:var(--cyan);background:none;border:1px solid rgba(63,184,255,.35);border-radius:999px;padding:7px 12px;cursor:pointer;user-select:none;word-break:normal}
+.copy:hover{background:rgba(63,184,255,.1)}
+.ccard .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
+
+footer{background:var(--black);border-top:1px solid var(--line);padding-block:64px 32px;color:var(--soft);font-size:.92rem}
+.fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px}
+.flogo{width:190px;margin-bottom:18px}
+.tag3{font:600 1.05rem/1.45 var(--display);color:var(--text)}
+footer h4{font:500 .72rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:0 0 16px}
+footer ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+footer a:hover{color:var(--text)}
+.fbottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:48px;padding-top:24px;border-top:1px solid var(--line);font-size:.82rem;color:var(--dim)}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,150%);opacity:0;background:var(--navy-2);border:1px solid rgba(63,140,255,.4);color:var(--text);padding:12px 18px;border-radius:12px;font-weight:600;font-size:.9rem;transition:transform .35s,opacity .35s;z-index:70}
+.toast.show{transform:translate(-50%,0);opacity:1}
+
+@media (max-width:980px){
+  .nav ul{display:none}
+  .hero-grid{grid-template-columns:1fr;gap:44px;padding-block:52px 32px}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .head{grid-template-columns:1fr}
+  .steps{grid-template-columns:repeat(2,1fr);row-gap:20px}
+  .band-in{grid-template-columns:1fr;padding:48px 32px}
+  .fgrid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:620px){
+  section{padding-block:72px}
+  .brand small{display:none}
+  .nav .btn{display:none}
+  .hero-logo{width:220px;margin-bottom:26px}
+  .ctas .btn{flex:1 1 100%;justify-content:center}
+  .reel-tags{grid-template-columns:repeat(2,1fr)}
+  .grid,.contact .grid2,.steps,.fgrid{grid-template-columns:1fr}
+  .tl-ruler{padding-left:0}
+  .tl-ruler span:nth-child(2),.tl-ruler span:nth-child(4){display:none}
+  .track{grid-template-columns:1fr;gap:6px}
+  .playhead{display:none}
+  .ccard{padding:28px 22px}
+  .band-in{padding:40px 22px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+
+<header>
+  <div class="wrap nav">
+    <a href="#top" class="brand" aria-label="ARSHI Digital Creative Studio, back to top">
+      <img src="assets/logo-mark.png" alt="" width="440" height="335">
+      <span><b>ARSHI</b><small>DIGITAL CREATIVE STUDIO</small></span>
+    </a>
+    <ul>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#process">How We Work</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a href="#contact" class="btn btn-primary">Let's Work Together</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" style="padding-block:0">
+    <div class="swoosh" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <div>
+        <img class="hero-logo" src="assets/logo-full.png" alt="ARSHI Digital Creative Studio logo" width="980" height="560">
+        <h1><span>We Create.</span><span>We Innovate.</span><span class="grad-text">We Elevate Your Brand.</span></h1>
+        <p class="sub">ARSHI Digital Creative Studio delivers creative digital solutions that help businesses build a stronger online presence.</p>
+        <div class="chips" aria-label="What we do">
+          <span class="chip">Websites</span><span class="chip">Landing Pages</span><span class="chip">Video Editing</span><span class="chip">Digital Marketing</span><span class="chip">Brand Design</span>
+        </div>
+        <div class="ctas">
+          <a href="#contact" class="btn btn-primary">Start Your Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a href="#services" class="btn btn-ghost">Explore Services</a>
+        </div>
+      </div>
+      <div class="reel">
+        <div class="reel-frame">
+          <img src="assets/showcase.webp" alt="ARSHI work across a website, a landing page, a video edit and a brand identity" width="1150" height="365">
+          <div class="reel-bar"><span class="rec">ARSHI_STUDIO_REEL</span><span>1920 × 1080 · 30 fps</span></div>
+        </div>
+        <div class="reel-tags">
+          <span>Website Development</span><span>Landing Page Design</span><span>Video Editing</span><span>Branding &amp; Design</span>
+        </div>
+      </div>
+    </div>
+    <div class="wrap timeline" aria-hidden="true">
+      <div class="tl">
+        <div class="tl-ruler"><span>00:00:00:00</span><span>00:00:05:00</span><span>00:00:10:00</span><span>00:00:15:00</span><span>00:00:20:00</span></div>
+        <div class="track"><span>V2 · BRAND</span><div class="lane"><div class="clip c2" style="left:0;width:34%">Branding &amp; Digital Design</div><div class="clip c2" style="left:62%;width:38%">Digital Content Creation</div></div></div>
+        <div class="track"><span>V1 · WEB</span><div class="lane"><div class="clip c1" style="left:8%;width:44%">Website Development</div><div class="clip c3" style="left:54%;width:30%">Landing Page Design</div></div></div>
+        <div class="track"><span>A1 · GROWTH</span><div class="lane"><div class="clip c4" style="left:22%;width:78%">Digital Marketing</div></div></div>
+        <div class="playhead"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="services" id="services">
+    <div class="wrap">
+      <div class="head">
+        <div><div class="label">Services</div><h2>Everything your brand needs to show up <span class="grad-text">online</span></h2></div>
+        <p>From the first visual to the final cut, we handle the design, build and content that turn visitors into customers.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+          <h3>Website Development</h3>
+          <p>Fast, responsive websites built to represent your business and work on every screen.</p>
+          <ul><li>Business sites</li><li>Responsive</li><li>SEO-ready</li></ul>
+        </article>
+        <article class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg></div>
+          <h3>Landing Page Design</h3>
+          <p>Focused pages for one offer or campaign, designed to guide visitors to take action.</p>
+          <ul><li>Campaigns</li><li>Lead capture</li><li>Clear CTAs</li></ul>
+        </article>
+        <article class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m10 8.5 5 3.5-5 3.5v-7Z"/></svg></div>
+          <h3>Professional Video Editing</h3>
+          <p>Clean cuts, pacing, color and sound that make your footage look and feel professional.</p>
+          <ul><li>Promos</li><li>Social reels</li><li>Color &amp; audio</li></ul>
+        </article>
+        <article class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
+          <h3>Digital Marketing</h3>
+          <p>Strategy and campaigns that put your brand in front of the right audience.</p>
+          <ul><li>Social media</li><li>Ad creatives</li><li>Campaigns</li></ul>
+        </article>
+        <article class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></div>
+          <h3>Digital Content Creation</h3>
+          <p>Graphics, posts and visual content that keep your channels active and on-brand.</p>
+          <ul><li>Social posts</li><li>Graphics</li><li>Content sets</li></ul>
+        </article>
+        <article class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 21h3l5-11 5 11h3L12 3Z"/><path d="M5 15c5-3 10-4 15-4"/></svg></div>
+          <h3>Branding &amp; Digital Design</h3>
+          <p>Logos, color systems and brand assets that give your business a consistent identity.</p>
+          <ul><li>Logos</li><li>Brand kits</li><li>Visual identity</li></ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="process" id="process">
+    <div class="wrap">
+      <div class="head">
+        <div><div class="label">How we work</div><h2>From first message to <span class="grad-text">launch</span></h2></div>
+        <p>A simple process that keeps you involved at every step.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><h3>Discover</h3><p>We talk about your business, your goals and the audience you want to reach.</p></div>
+        <div class="step"><h3>Design</h3><p>We create the look, layout and direction for your project and share it with you.</p></div>
+        <div class="step"><h3>Build &amp; Edit</h3><p>We develop the site, edit the video or produce the content, with your feedback along the way.</p></div>
+        <div class="step"><h3>Launch</h3><p>We deliver the final work, ready to go live and represent your brand.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="band-in">
+        <img src="assets/logo-mark.png" alt="" width="440" height="335">
+        <div><h2>Have a project in mind?</h2><p>Tell us what you're building. We'll help you bring it to life.</p></div>
+        <a href="#contact" class="btn btn-primary">Let's Work Together <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <div class="head">
+        <div><div class="label">Contact</div><h2>Get in <span class="grad-text">touch</span></h2></div>
+        <p>Send us an email or a message on Facebook. Share a few details about your project and we'll get back to you.</p>
+      </div>
+      <div class="grid2">
+        <div class="ccard">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></svg></div>
+          <h3>Email us</h3>
+          <p>Best for project details, files and quotes.</p>
+          <div class="addr"><span id="email">arjannodellerapanganiban@gmail.com</span><button class="copy" type="button" id="copyEmail">Copy</button></div>
+          <div class="btns"><a class="btn btn-primary" href="mailto:arjannodellerapanganiban@gmail.com?subject=New%20project%20for%20ARSHI">Start Your Project</a></div>
+        </div>
+        <div class="ccard">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3C7 3 3 6.7 3 11.3c0 2.6 1.3 4.9 3.3 6.4V21l3-1.7c.9.2 1.8.3 2.7.3 5 0 9-3.7 9-8.3S17 3 12 3Z"/><path d="m7.5 13 3-3 2.5 2 3.5-3-3 3-2.5-2-3.5 3Z"/></svg></div>
+          <h3>Message us on Facebook</h3>
+          <p>Quick questions and chats, on our page <strong>ARSHI Digital Creative Studio</strong>.</p>
+          <div class="btns">
+            <a class="btn btn-primary" id="messengerBtn" href="https://www.facebook.com/search/top?q=ARSHI%20Digital%20Creative%20Studio" target="_blank" rel="noopener">Message on Messenger</a>
+            <a class="btn btn-ghost" id="fbBtn" href="https://www.facebook.com/search/top?q=ARSHI%20Digital%20Creative%20Studio" target="_blank" rel="noopener">Visit Facebook Page</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <img class="flogo" src="assets/logo-full.png" alt="ARSHI Digital Creative Studio" width="980" height="560">
+        <p class="tag3">We Create. We Innovate.<br><span class="grad-text">We Elevate Your Brand.</span></p>
+      </div>
+      <div>
+        <h4>Services</h4>
+        <ul><li>Website Development</li><li>Landing Page Design</li><li>Professional Video Editing</li><li>Digital Marketing</li><li>Digital Content Creation</li><li>Branding &amp; Digital Design</li></ul>
+      </div>
+      <div>
+        <h4>Get in touch</h4>
+        <ul>
+          <li><a href="mailto:arjannodellerapanganiban@gmail.com" style="word-break:break-all">arjannodellerapanganiban@gmail.com</a></li>
+          <li><a id="fbFooter" href="https://www.facebook.com/search/top?q=ARSHI%20Digital%20Creative%20Studio" target="_blank" rel="noopener">Facebook: ARSHI Digital Creative Studio</a></li>
+          <li><a href="#contact">Start Your Project →</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="fbottom"><span>© <span id="yr">2026</span> ARSHI Digital Creative Studio. All rights reserved.</span><span>Websites · Landing Pages · Video · Digital Marketing</span></div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  // Set your Facebook Page username (the part after facebook.com/) to link
+  // Messenger and the page directly, e.g. "arshidigitalcreativestudio".
+  const FB_USERNAME = "";
+  if (FB_USERNAME) {
+    document.getElementById('messengerBtn').href = 'https://m.me/' + FB_USERNAME;
+    document.getElementById('fbBtn').href = document.getElementById('fbFooter').href = 'https://www.facebook.com/' + FB_USERNAME;
+  }
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  const toast = document.getElementById('toast'); let t;
+  const say = m => { toast.textContent = m; toast.classList.add('show'); clearTimeout(t); t = setTimeout(() => toast.classList.remove('show'), 2200); };
+  document.getElementById('copyEmail').addEventListener('click', () => {
+    const v = document.getElementById('email').textContent;
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents(document.getElementById('email')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); say('Email selected. Press Ctrl+C or ⌘C to copy.'); };
+    try { navigator.clipboard.writeText(v).then(() => say('Email address copied'), fallback); } catch (e) { fallback(); }
+  });
+})();
+</script>
