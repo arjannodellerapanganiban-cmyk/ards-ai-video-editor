@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>N&amp;N Rentals · Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<!-- Sign in -->
+<section class="auth" id="authView" hidden>
+  <form class="auth-card" id="loginForm" novalidate>
+    <img src="assets/logo-160.webp" alt="" width="72" height="72">
+    <h1>Owner sign in</h1>
+    <p class="muted">N&amp;N Rentals admin dashboard</p>
+    <label for="loginEmail">Email</label>
+    <input id="loginEmail" type="email" autocomplete="username" required>
+    <label for="loginPassword">Password</label>
+    <input id="loginPassword" type="password" autocomplete="current-password" required>
+    <p class="form-error" id="loginError" role="alert" hidden></p>
+    <button class="btn btn-primary btn-block" type="submit" id="loginBtn">Sign in</button>
+    <button class="link" type="button" id="forgotBtn">Forgot password?</button>
+    <a class="link" href="index.html">← Back to website</a>
+  </form>
+  <form class="auth-card" id="resetForm" novalidate hidden>
+    <h1>Set a new password</h1>
+    <label for="newPassword">New password (at least 8 characters)</label>
+    <input id="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+    <p class="form-error" id="resetError" role="alert" hidden></p>
+    <button class="btn btn-primary btn-block" type="submit">Save password</button>
+  </form>
+</section>
+
+<!-- App -->
+<div class="app" id="appView" hidden>
+  <aside class="side">
+    <div class="side-brand"><img src="assets/logo-160.webp" alt="" width="36" height="36"><b>N&amp;N Admin</b></div>
+    <nav id="nav" aria-label="Admin">
+      <button data-view="dashboard" class="active"><svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10Zm0 8h8v-6H3v6Zm10 0h8V11h-8v10Zm0-18v6h8V3h-8Z"/></svg><span>Dashboard</span></button>
+      <button data-view="bookings"><svg viewBox="0 0 24 24"><path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7Zm12 8H5v10h14V10Z"/></svg><span>Bookings</span><em id="navPending" hidden></em></button>
+      <button data-view="calendar"><svg viewBox="0 0 24 24"><path d="M3 5h18v2H3V5Zm0 6h18v2H3v-2Zm0 6h18v2H3v-2Z"/></svg><span>Calendar</span></button>
+      <button data-view="vehicles"><svg viewBox="0 0 24 24"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11v6a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H8v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-6Zm2.5 3a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm9 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></svg><span>Vehicles</span></button>
+      <button data-view="customers"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5Z"/></svg><span>Customers</span></button>
+      <button data-view="settings"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.9c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5-2.2-1.6ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg><span>Settings</span></button>
+    </nav>
+    <div class="side-foot"><span id="whoami" class="muted"></span><button class="btn btn-ghost btn-sm" id="logoutBtn">Sign out</button></div>
+  </aside>
+
+  <main class="main">
+    <!-- Dashboard -->
+    <section class="view" id="view-dashboard">
+      <header class="vh"><h1>Dashboard</h1><button class="btn btn-ghost btn-sm" data-refresh>Refresh</button></header>
+      <div class="stats" id="stats"></div>
+      <div class="panel">
+        <div class="panel-h"><h2>Needs your decision</h2><button class="link" data-goto="bookings" data-status="pending">View all pending →</button></div>
+        <div id="pendingList" class="list"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><h2>Recent booking requests</h2><button class="link" data-goto="bookings" data-status="">View all →</button></div>
+        <div id="recentList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- Bookings -->
+    <section class="view" id="view-bookings" hidden>
+      <header class="vh"><h1>Bookings</h1><button class="btn btn-ghost btn-sm" data-refresh>Refresh</button></header>
+      <div class="filters">
+        <div class="tabs" id="statusTabs" role="tablist">
+          <button data-s="" class="active">All</button><button data-s="pending">Pending</button><button data-s="approved">Approved</button>
+          <button data-s="completed">Completed</button><button data-s="rejected">Rejected</button><button data-s="cancelled">Cancelled</button><button data-s="expired">Expired</button>
+        </div>
+        <div class="filter-row">
+          <input id="bookingSearch" type="search" placeholder="Search name, phone, ref, vehicle" aria-label="Search bookings">
+          <select id="paymentFilter" aria-label="Payment filter"><option value="">Any payment</option><option value="unpaid">Unpaid</option><option value="partial">Partially paid</option><option value="paid">Paid</option><option value="refunded">Refunded</option></select>
+        </div>
+      </div>
+      <div id="bookingList" class="list"></div>
+      <div class="more"><button class="btn btn-ghost" id="moreBtn" hidden>Load more</button></div>
+    </section>
+
+    <!-- Calendar -->
+    <section class="view" id="view-calendar" hidden>
+      <header class="vh"><h1>Calendar</h1>
+        <div class="cal-nav"><button class="btn btn-ghost btn-sm" id="calPrev" aria-label="Previous two weeks">←</button><span id="calLabel"></span><button class="btn btn-ghost btn-sm" id="calNext" aria-label="Next two weeks">→</button><button class="btn btn-ghost btn-sm" id="calToday">Today</button></div>
+      </header>
+      <p class="muted legend"><i class="lg approved"></i>Approved <i class="lg pending"></i>Pending request <i class="lg off"></i>Vehicle switched off</p>
+      <div class="cal-wrap"><div class="cal" id="calendar"></div></div>
+    </section>
+
+    <!-- Vehicles -->
+    <section class="view" id="view-vehicles" hidden>
+      <header class="vh"><h1>Vehicles</h1><button class="btn btn-primary btn-sm" id="addVehicle">+ Add vehicle</button></header>
+      <div id="vehicleList" class="vgrid"></div>
+    </section>
+
+    <!-- Customers -->
+    <section class="view" id="view-customers" hidden>
+      <header class="vh"><h1>Customers</h1></header>
+      <div class="filter-row"><input id="customerSearch" type="search" placeholder="Search name, phone or email" aria-label="Search customers"></div>
+      <div id="customerList" class="list"></div>
+    </section>
+
+    <!-- Settings -->
+    <section class="view" id="view-settings" hidden>
+      <header class="vh"><h1>Settings</h1></header>
+      <form class="panel form" id="settingsForm" novalidate>
+        <h2>Business details shown on the website</h2>
+        <div class="grid2">
+          <label>Business name<input name="business_name" required maxlength="100"></label>
+          <label>Contact names<input name="contact_names" maxlength="100"></label>
+          <label>Main phone<input name="phone_primary" maxlength="30"></label>
+          <label>Second phone<input name="phone_secondary" maxlength="30"></label>
+          <label class="span2">Facebook page link<input name="facebook_url" type="url" placeholder="https://www.facebook.com/yourpage" maxlength="200"></label>
+          <label class="span2">Location<input name="location" maxlength="160"></label>
+          <label class="span2">Google Maps link (optional)<input name="map_url" type="url" placeholder="https://maps.app.goo.gl/..." maxlength="300"></label>
+        </div>
+        <div class="hero-edit">
+          <div class="hero-prev" id="heroPreview"><span class="muted">No hero photo. The logo is shown instead.</span></div>
+          <div>
+            <b>Hero photo</b>
+            <p class="muted">A wide photo of your vehicles (landscape). Shown at the top of the website.</p>
+            <div class="row-btns"><label class="btn btn-ghost btn-sm file-btn">Upload photo<input type="file" id="heroFile" accept="image/jpeg,image/png,image/webp" hidden></label><button type="button" class="btn btn-ghost btn-sm" id="heroRemove">Remove</button></div>
+          </div>
+        </div>
+        <p class="form-error" id="settingsError" role="alert" hidden></p>
+        <button class="btn btn-primary" type="submit">Save settings</button>
+      </form>
+      <div class="panel">
+        <h2>Notifications</h2>
+        <p class="muted">New requests and approvals are sent by the <code>notify</code> Edge Function, using email (Resend) and/or SMS (Semaphore) when their keys are set in Supabase. Each booking's page shows exactly what was sent. If a channel is not set up, you'll see a reminder to call or text the customer yourself.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Booking drawer -->
+<div class="drawer" id="drawer" hidden>
+  <div class="drawer-bg" data-close></div>
+  <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <header class="drawer-h"><div><h2 id="dTitle"></h2><span id="dStatus"></span></div><button class="icon-btn" data-close aria-label="Close">✕</button></header>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+</div>
+
+<!-- Vehicle editor -->
+<div class="modal" id="vehicleModal" hidden>
+  <div class="drawer-bg" data-vclose></div>
+  <form class="modal-card form" id="vehicleForm" novalidate role="dialog" aria-modal="true" aria-labelledby="vTitle">
+    <header class="drawer-h"><h2 id="vTitle">Add vehicle</h2><button class="icon-btn" type="button" data-vclose aria-label="Close">✕</button></header>
+    <div class="modal-body">
+      <div class="photo-edit">
+        <div class="photo-prev" id="vPhotoPrev"><span class="muted">No photo</span></div>
+        <div class="row-btns"><label class="btn btn-ghost btn-sm file-btn">Choose photo<input type="file" id="vPhoto" accept="image/jpeg,image/png,image/webp" hidden></label><button class="btn btn-ghost btn-sm" type="button" id="vPhotoRemove">Remove photo</button></div>
+      </div>
+      <div class="grid2">
+        <label class="span2">Name shown to customers *<input name="name" required maxlength="80" placeholder="e.g. Toyota Avanza"></label>
+        <label>Model / year<input name="model" maxlength="80" placeholder="e.g. 2022, silver"></label>
+        <label>Type<select name="category"><option value="car">Car</option><option value="van">Van</option><option value="motorcycle">Motorcycle</option></select></label>
+        <label>Seats *<input name="seats" type="number" min="1" max="30" required></label>
+        <label>Transmission<select name="transmission"><option value="">—</option><option value="automatic">Automatic</option><option value="manual">Manual</option></select></label>
+        <label>Daily rate (₱) *<input name="daily_rate" type="number" min="0" step="1" required></label>
+        <label>Display order<input name="sort_order" type="number" step="1" value="0"></label>
+        <label class="span2">Short description<textarea name="description" rows="2" maxlength="500" placeholder="e.g. Fuel-efficient, aircon, good for family trips"></textarea></label>
+        <label class="check span2"><input type="checkbox" name="is_available" checked> Available for booking (turn off for maintenance)</label>
+      </div>
+      <p class="form-error" id="vehicleError" role="alert" hidden></p>
+    </div>
+    <footer class="modal-f"><button class="btn btn-ghost" type="button" data-vclose>Cancel</button><button class="btn btn-primary" type="submit" id="vSave">Save vehicle</button></footer>
+  </form>
+</div>
+
+<!-- Confirm -->
+<div class="modal" id="confirmModal" hidden>
+  <div class="drawer-bg"></div>
+  <form class="modal-card small" id="confirmForm" role="alertdialog" aria-modal="true" aria-labelledby="cTitle">
+    <div class="modal-body"><h2 id="cTitle"></h2><p id="cText" class="muted"></p>
+      <label id="cReasonWrap" hidden>Reason (shared with the customer)<textarea id="cReason" rows="2" maxlength="300"></textarea></label></div>
+    <footer class="modal-f"><button class="btn btn-ghost" type="button" id="cCancel">Go back</button><button class="btn btn-danger" type="submit" id="cOk">Confirm</button></footer>
+  </form>
+</div>
+
+<script src="vendor/supabase-2.45.4.js" defer></script>
+<script src="js/config.js" defer></script>
+<script src="js/core.js" defer></script>
+<script src="js/admin.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>N&amp;N Car and Motorcycle Rental Services · Mabinay</title>
+<meta name="description" content="Rent a car or motorcycle in Mabinay, Negros Oriental. Send a booking request in under a minute and we will confirm by call or text.">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<meta property="og:title" content="N&amp;N Car and Motorcycle Rental Services">
+<meta property="og:description" content="Car and motorcycle rentals in Mabinay, Negros Oriental. Book online in under a minute.">
+<meta property="og:image" content="assets/logo.webp">
+</head>
+<body>
+<a class="skip" href="#book">Skip to booking form</a>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a href="#top" class="brand" aria-label="N&N Rental Services, back to top">
+      <img src="assets/logo-160.webp" alt="" width="44" height="44">
+      <span><b>N&amp;N Rentals</b><small>Car &amp; Motorcycle</small></span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#vehicles">Vehicles</a>
+      <a href="#how">How It Works</a>
+      <a href="#track">Check Booking</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="bar-actions">
+      <a class="btn btn-ghost btn-sm call-link" href="tel:09165065410" data-tel="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1l-2.2 2.2Z"/></svg><span>Call</span></a>
+      <a class="btn btn-primary btn-sm" href="#book">Book Now</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" id="hero">
+    <div class="hero-bg" id="heroBg" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Car &amp; motorcycle rental · <span data-site="location">Pob. Mabinay, Negros Oriental</span></p>
+        <h1>Your next ride<br><span>starts here.</span></h1>
+        <p class="lead">Reliable cars and motorcycles, flexible daily rentals and a booking request that takes less than a minute.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary btn-lg" href="#book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7Zm12 8H5v10h14V10Z"/></svg>Book a Vehicle</a>
+          <a class="btn btn-outline btn-lg call-link" href="tel:09165065410" data-tel="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1l-2.2 2.2Z"/></svg>Call Now</a>
+        </div>
+        <ul class="hero-points">
+          <li><b>Under 1 minute</b><span>to send a request</span></li>
+          <li><b>Owner-approved</b><span>we confirm by call or text</span></li>
+          <li><b>Cars &amp; motorcycles</b><span>daily rates</span></li>
+        </ul>
+      </div>
+      <div class="hero-badge" id="heroBadge"><img src="assets/logo.webp" alt="N&amp;N Car and Motorcycle Rental Services logo" width="640" height="640" fetchpriority="high"></div>
+    </div>
+  </section>
+
+  <section class="vehicles" id="vehicles">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="kicker">Our fleet</p>
+          <h2>Available vehicles</h2>
+        </div>
+        <div class="chips" id="fleetFilter" role="tablist" aria-label="Filter vehicles"></div>
+      </div>
+      <p class="fleet-note" id="fleetNote" hidden></p>
+      <div class="fleet" id="fleet" aria-live="polite">
+        <div class="card skeleton"></div><div class="card skeleton"></div><div class="card skeleton"></div>
+      </div>
+      <ul class="features">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11v6a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H8v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-6Zm2.5 3a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm9 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM7.2 10h9.6l-1-3H8.2l-1 3Z"/></svg><b>Well-kept vehicles</b></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4-6.3 6.3Z"/></svg><b>Flexible daily rentals</b></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4-6.3 6.3Z"/></svg><b>Easy booking request</b></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8 8 0 0 0-8 8v6a3 3 0 0 0 3 3h2v-7H6v-2a6 6 0 1 1 12 0v2h-3v7h3a3 3 0 0 0 3-3v-6a8 8 0 0 0-8-8Z"/></svg><b>Direct contact with the owner</b></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="booking" id="book">
+    <div class="wrap book-grid">
+      <div class="form-card" id="formCard">
+        <div class="form-head">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7Zm12 8H5v10h14V10Z"/></svg>
+          <div><h2>Quick booking request</h2><p>Fill this in and we'll confirm by call or text.</p></div>
+        </div>
+
+        <form id="bookingForm" novalidate>
+          <div class="field">
+            <label for="vehicle">Vehicle <i>*</i></label>
+            <select id="vehicle" name="vehicle" required><option value="">Loading vehicles…</option></select>
+            <p class="help" id="vehicleHelp"></p>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="pickup">Pick-up date <i>*</i></label><input type="date" id="pickup" name="pickup" required></div>
+            <div class="field"><label for="return">Return date <i>*</i></label><input type="date" id="return" name="return" required></div>
+          </div>
+          <p class="estimate" id="estimate" hidden></p>
+          <div class="row2">
+            <div class="field"><label for="fullName">Full name <i>*</i></label><input id="fullName" name="fullName" autocomplete="name" maxlength="80" required placeholder="Juan Dela Cruz"></div>
+            <div class="field"><label for="phone">Mobile number <i>*</i></label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="09XX XXX XXXX"></div>
+          </div>
+          <div class="field"><label for="email">Email <span class="opt">(optional, for an email confirmation)</span></label><input id="email" name="email" type="email" autocomplete="email" maxlength="120" placeholder="you@example.com"></div>
+          <div class="field"><label for="location">Pick-up location <i>*</i></label><input id="location" name="location" maxlength="160" required placeholder="e.g. Pob. Mabinay, or your address"></div>
+          <div class="field"><label for="message">Message <span class="opt">(optional)</span></label><textarea id="message" name="message" rows="3" maxlength="1000" placeholder="e.g. Family trip to Dumaguete, need child seat"></textarea></div>
+          <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+          <p class="form-error" id="formError" role="alert" hidden></p>
+          <button class="btn btn-primary btn-lg btn-block" type="submit" id="submitBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21 23 12 2 3v7l15 2-15 2v7Z"/></svg><span>Send booking request</span></button>
+          <p class="fine">Sending a request does not confirm a booking. The owner checks availability and confirms or declines. Requests not answered within 48 hours expire automatically.</p>
+        </form>
+
+        <div class="success" id="success" hidden tabindex="-1">
+          <div class="success-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z"/></svg></div>
+          <h2>Request sent</h2>
+          <p>Your booking request is <b class="pill pill-pending">Pending</b> until the owner approves it.</p>
+          <div class="ref-box"><span>Reference number</span><b id="refNo"></b><button type="button" class="btn btn-ghost btn-sm" id="copyRef">Copy</button></div>
+          <dl class="summary" id="summary"></dl>
+          <p class="next">What happens next: we will call or text <b id="sPhone"></b> to confirm. If you don't hear from us by <b id="sExpires"></b>, the request expires and you can send a new one or call us.</p>
+          <div class="success-actions">
+            <a class="btn btn-outline call-link" href="tel:09165065410" data-tel="primary">Call us</a>
+            <button class="btn btn-primary" type="button" id="newRequest">Send another request</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="how" id="how" aria-labelledby="howTitle">
+        <h2 id="howTitle">How it works</h2>
+        <ol class="steps">
+          <li><b>Choose a vehicle</b><span>Pick one, or choose "Any available".</span></li>
+          <li><b>Select your dates</b><span>Pick-up and return dates.</span></li>
+          <li><b>Send your request</b><span>You get a reference number right away.</span></li>
+          <li><b>Owner approval</b><span>We check availability and approve or decline.</span></li>
+          <li><b>Booking confirmed</b><span>We call or text you once it's approved.</span></li>
+        </ol>
+        <form class="track" id="track" novalidate>
+          <h3>Check your booking</h3>
+          <div class="row2 tight">
+            <div class="field"><label for="trackRef">Reference no.</label><input id="trackRef" placeholder="NN-261120-AB3CD" maxlength="20" autocapitalize="characters"></div>
+            <div class="field"><label for="trackPhone">Mobile number</label><input id="trackPhone" type="tel" inputmode="tel" placeholder="09XX XXX XXXX" maxlength="20"></div>
+          </div>
+          <button class="btn btn-dark btn-block" type="submit">Check status</button>
+          <div class="track-result" id="trackResult" aria-live="polite"></div>
+        </form>
+      </aside>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="kicker">Contact</p><h2>Talk to us directly</h2></div></div>
+      <div class="contact-grid">
+        <div class="c-card">
+          <h3>Call or text</h3>
+          <p class="muted" data-site="contact_names">Nico Engreso or Arlene Engreso</p>
+          <ul class="phones" id="phones">
+            <li><a href="tel:09165065410">0916 506 5410</a></li>
+            <li><a href="tel:09274034617">0927 403 4617</a></li>
+          </ul>
+          <a class="btn btn-primary btn-block call-link" href="tel:09165065410" data-tel="primary">Call Now</a>
+        </div>
+        <div class="c-card">
+          <h3>Facebook</h3>
+          <p class="muted">Message us or see our latest updates.</p>
+          <a class="btn btn-dark btn-block" id="fbLink" href="https://www.facebook.com/search/top?q=N%26N%20Car%20and%20Motorcycle%20Rental%20Services" target="_blank" rel="noopener">Open our Facebook page</a>
+        </div>
+        <div class="c-card">
+          <h3>Location</h3>
+          <p class="muted" data-site="location">Pob. Mabinay, Negros Oriental</p>
+          <a class="btn btn-dark btn-block" id="mapLink" href="https://www.google.com/maps/search/?api=1&amp;query=Poblacion%2C%20Mabinay%2C%20Negros%20Oriental" target="_blank" rel="noopener">Open in Google Maps</a>
+        </div>
+      </div>
+      <div class="cta-band">
+        <div><h2>Ready to hit the road?</h2><p>Choose your vehicle, send a quick request and we'll take care of the rest.</p></div>
+        <a class="btn btn-primary btn-lg" href="#book">Book Now</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot">
+    <div class="foot-brand"><img src="assets/logo-160.webp" alt="" width="56" height="56" loading="lazy"><div><b data-site="business_name">N&amp;N Car and Motorcycle Rental Services</b><span data-site="location">Pob. Mabinay, Negros Oriental</span></div></div>
+    <p>© <span id="year">2026</span> N&amp;N Car and Motorcycle Rental Services · <a href="admin.html" rel="nofollow">Owner login</a></p>
+  </div>
+</footer>
+
+<div class="mobile-bar" aria-label="Quick actions">
+  <a class="btn btn-outline call-link" href="tel:09165065410" data-tel="primary">Call</a>
+  <a class="btn btn-primary" href="#book">Book Now</a>
+</div>
+
+<script src="vendor/supabase-2.45.4.js" defer></script>
+<script src="js/config.js" defer></script>
+<script src="js/core.js" defer></script>
+<script src="js/site.js" defer></script>
+</body>
+</html>

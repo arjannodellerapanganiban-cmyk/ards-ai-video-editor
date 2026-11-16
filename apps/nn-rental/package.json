@@ -6,7 +6,9 @@
   "scripts": {
     "serve": "node tests/local-supabase/server.mjs",
     "test:db": "node --test tests/db.test.mjs",
-    "test:e2e": "node tests/e2e.mjs"
+    "test:e2e": "node tests/e2e.mjs",
+    "test:notify": "node tests/notify.test.mjs",
+    "local": "bash tests/local-up.sh"
   },
   "devDependencies": {
     "pg": "8.13.1"
