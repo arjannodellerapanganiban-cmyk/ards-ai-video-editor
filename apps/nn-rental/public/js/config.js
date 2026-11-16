@@ -2,7 +2,7 @@
 // The anon (public) key is safe to publish: the database only lets it call the
 // public booking functions. NEVER put the service_role key here.
 window.APP_CONFIG = {
-  supabaseUrl: 'https://YOUR-PROJECT-REF.supabase.co',
+  supabaseUrl: 'https://tvqmsghypqjudbbwyxsi.supabase.co',
   supabaseAnonKey: 'YOUR-ANON-PUBLIC-KEY',
   // 'brand' = N&N red, black and white (matches the logo). 'green' = green and white.
   theme: 'brand'

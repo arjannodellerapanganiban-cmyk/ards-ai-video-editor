@@ -1,0 +1,4 @@
+# Netlify: set "Base directory" to apps/nn-rental (this file's folder). No build step.
+[build]
+  publish = "public"
+  command = ""

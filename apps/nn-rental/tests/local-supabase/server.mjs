@@ -215,7 +215,14 @@ const web = http.createServer((req, res) => {
   if (!p.startsWith(path.join(root, 'public'))) { res.writeHead(403); return res.end(); }
   if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html');
   if (!fs.existsSync(p)) { res.writeHead(404); return res.end('not found'); }
-  res.writeHead(200, { 'Content-Type': types[path.extname(p)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+  const sec = {};
+  if (path.extname(p) === '.html') { // same security headers as public/_headers, pointed at the local API
+    const hdr = fs.readFileSync(path.join(root, 'public/_headers'), 'utf8');
+    const csp = (hdr.match(/Content-Security-Policy: (.*)/) || [])[1];
+    if (csp) sec['Content-Security-Policy'] = csp.replace(/https:\/\/[a-z0-9]+\.supabase\.co/g, `http://localhost:${API_PORT}`);
+    sec['X-Frame-Options'] = 'DENY'; sec['X-Content-Type-Options'] = 'nosniff';
+  }
+  res.writeHead(200, { 'Content-Type': types[path.extname(p)] || 'application/octet-stream', 'Cache-Control': 'no-store', ...sec });
   fs.createReadStream(p).pipe(res);
 });
 
