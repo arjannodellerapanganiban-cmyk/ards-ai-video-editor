@@ -1,0 +1,14 @@
+{
+  "name": "nn-rental",
+  "private": true,
+  "type": "module",
+  "description": "N&N Car and Motorcycle Rental Services: landing page, booking requests and admin dashboard on Supabase.",
+  "scripts": {
+    "serve": "node tests/local-supabase/server.mjs",
+    "test:db": "node --test tests/db.test.mjs",
+    "test:e2e": "node tests/e2e.mjs"
+  },
+  "devDependencies": {
+    "pg": "8.13.1"
+  }
+}
