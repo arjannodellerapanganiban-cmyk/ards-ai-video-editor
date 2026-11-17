@@ -213,13 +213,13 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
 .cta-band h2 { font-size: clamp(1.9rem, 4vw, 2.6rem); text-transform: uppercase; font-style: italic; }
 .cta-band p { color: var(--silver); margin-top: 6px; }
 
-.site-footer { background: var(--night); color: var(--silver); padding-block: 26px calc(26px + 64px); font-size: .9rem; }
+.site-footer { background: var(--night); color: var(--silver); padding-block: 26px calc(26px + 122px); font-size: .9rem; }
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .foot-brand { display: flex; gap: 12px; align-items: center; }
 .foot-brand b { display: block; color: #fff; }
 
 .mobile-bar { display: none; }
-.toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 30px); opacity: 0; pointer-events: none; background: var(--night); color: #fff; padding: 12px 16px; border-radius: 12px; font-weight: 600; z-index: 80; transition: .3s; max-width: calc(100% - 32px); box-shadow: 0 16px 40px -16px rgba(0,0,0,.6); }
+.toast { position: fixed; left: 50%; bottom: calc(142px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 30px); opacity: 0; pointer-events: none; background: var(--night); color: #fff; padding: 12px 16px; border-radius: 12px; font-weight: 600; z-index: 80; transition: .3s; max-width: calc(100% - 32px); box-shadow: 0 16px 40px -16px rgba(0,0,0,.6); }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast.bad { background: var(--bad); }
 
@@ -232,7 +232,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
   .how { position: static; }
   .features { grid-template-columns: repeat(2, 1fr); }
   .contact-grid { grid-template-columns: 1fr; }
-  .mobile-bar { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: rgba(255,255,255,.96); backdrop-filter: blur(8px); border-top: 1px solid var(--line); }
+  /* bottom padding leaves a strip for Netlify's "Powered by Netlify" badge (free plan) so it never covers Book Now */
+  .mobile-bar { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(var(--badge-room, 58px) + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: rgba(255,255,255,.96); backdrop-filter: blur(8px); border-top: 1px solid var(--line); }
   .mobile-bar .btn { min-height: 48px; }
 }
 @media (max-width: 560px) {
