@@ -188,7 +188,7 @@
           <dt>Reference no.</dt><dd>${b.proof_reference ? `<span class="sel">${esc(b.proof_reference)}</span>` : '<span class="muted">Not sent yet</span>'}</dd>
           <dt>Receipt</dt><dd>${b.proof_path ? '<button class="btn btn-ghost btn-sm" id="viewProof">View receipt</button>' : '<span class="muted">No screenshot yet</span>'}</dd></dl>
         <div id="proofImg"></div>
-        <label>Amount received (₱)<input id="dpAmount" type="number" min="1" step="1" value="${Number(b.downpayment_due) || ''}"></label>
+        <label>Amount received (₱), at least ${A.peso(b.downpayment_due)}<input id="dpAmount" type="number" min="${Number(b.downpayment_due) || 1}" step="1" value="${Number(b.downpayment_due) || ''}"></label>
         <div class="acts-row"><button class="btn btn-ok" id="confirmPayBtn">Down payment received: confirm booking</button><button class="btn btn-danger" id="cancelBtn">Cancel booking</button></div>
       </div>` : ''}
       ${['approved', 'completed'].includes(b.status) ? `<div class="box"><h3>Payment</h3>

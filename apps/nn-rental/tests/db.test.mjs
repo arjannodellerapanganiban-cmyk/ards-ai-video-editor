@@ -314,6 +314,7 @@ test('down payment flow: approve -> awaiting payment (dates held) -> receipt -> 
   assert.ok(dash.awaiting_payment >= 1 && dash.proofs_to_check >= 1);
   // the owner confirms -> approved
   assert.equal(await hintOf(asAdmin(c => rpc(c, 'admin_confirm_payment', { p_id: r.id, p_amount: 0 }))), 'INVALID_PAYMENT');
+  assert.equal(await hintOf(asAdmin(c => rpc(c, 'admin_confirm_payment', { p_id: r.id, p_amount: 500 }))), 'DOWNPAYMENT_SHORT', 'less than the full 30% is refused');
   const ok = await asAdmin(c => rpc(c, 'admin_confirm_payment', { p_id: r.id, p_amount: 1800 }));
   assert.equal(ok.status, 'approved'); assert.equal(ok.payment_status, 'partial'); assert.equal(Number(ok.balance), 4200);
   assert.equal(await hintOf(asAdmin(c => rpc(c, 'admin_confirm_payment', { p_id: r.id, p_amount: 1800 }))), 'INVALID_STATUS');
