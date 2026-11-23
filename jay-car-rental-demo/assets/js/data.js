@@ -23,70 +23,554 @@
     reviewCount: 6
   };
 
-  /* Only vehicles confirmed by the client's own posts.
-     Specs/rates intentionally left as "To be confirmed". */
+  /* Fleet from the client's "Units Available for Rent" flyer (categories, seats, transmission, year).
+     Rates and fuel type still to be confirmed by the client. */
   var VEHICLES = [
     {
-      id: 'vios',
-      name: 'Toyota Vios',
-      type: 'Sedan',
-      image: 'assets/img/vios.jpg',
-      post: 'assets/img/post-vios.jpg',
-      blurb: 'Compact sedan for city errands, airport runs and out-of-town day trips around Negros Occidental.',
-      specs: [
-        ['Body type', 'Sedan'],
-        ['Seating', 'To be confirmed'],
-        ['Transmission', 'To be confirmed'],
-        ['Fuel', 'To be confirmed']
+      "id": "wigo",
+      "name": "Toyota Wigo",
+      "type": "Sedan",
+      "image": "assets/img/fleet-wigo.jpg",
+      "blurb": "Easy-to-drive 5-seater for city errands, airport runs and day trips around Negros.",
+      "specs": [
+        [
+          "Category",
+          "Sedan"
+        ],
+        [
+          "Seating",
+          "5 seats"
+        ],
+        [
+          "Transmission",
+          "Automatic"
+        ],
+        [
+          "Model year",
+          "To be confirmed"
+        ]
       ],
-      rate: null
+      "rate": null
     },
     {
-      id: 'l300',
-      name: 'Mitsubishi L300',
-      type: 'Van',
-      image: 'assets/img/l300.jpg',
-      post: 'assets/img/post-l300.jpg',
-      blurb: 'Roomy, workhorse van for group outings, family trips and moving cargo.',
-      specs: [
-        ['Body type', 'Van'],
-        ['Seating', 'To be confirmed'],
-        ['Transmission', 'To be confirmed'],
-        ['Fuel', 'To be confirmed']
+      "id": "spresso",
+      "name": "Suzuki S-Presso",
+      "type": "Sedan",
+      "image": "assets/img/fleet-spresso.jpg",
+      "blurb": "Easy-to-drive 5-seater for city errands, airport runs and day trips around Negros.",
+      "specs": [
+        [
+          "Category",
+          "Sedan"
+        ],
+        [
+          "Seating",
+          "5 seats"
+        ],
+        [
+          "Transmission",
+          "Automatic"
+        ],
+        [
+          "Model year",
+          "To be confirmed"
+        ]
       ],
-      rate: null
+      "rate": null
     },
     {
-      id: 'mirage',
-      name: 'Mitsubishi Mirage',
-      type: 'Compact car',
-      // Client photo received in chat only — drop it in as assets/img/mirage.jpg (placeholder shows until then).
-      image: 'assets/img/mirage.jpg',
-      post: null,
-      blurb: 'Fuel-friendly compact for couples and small groups — perfect for multi-day trips.',
-      specs: [
-        ['Body type', 'Compact car'],
-        ['Seating', 'To be confirmed'],
-        ['Transmission', 'To be confirmed'],
-        ['Fuel', 'To be confirmed']
+      "id": "vios",
+      "name": "Toyota Vios",
+      "type": "Sedan",
+      "image": "assets/img/fleet-vios.jpg",
+      "blurb": "Easy-to-drive 5-seater for city errands, airport runs and day trips around Negros.",
+      "specs": [
+        [
+          "Category",
+          "Sedan"
+        ],
+        [
+          "Seating",
+          "5 seats"
+        ],
+        [
+          "Transmission",
+          "Automatic"
+        ],
+        [
+          "Model year",
+          "To be confirmed"
+        ]
       ],
-      rate: null
+      "rate": null
     },
     {
-      id: 'strada',
-      name: 'Mitsubishi Strada',
-      type: 'Pickup',
-      // Client photo received in chat only — drop it in as assets/img/strada.jpg (placeholder shows until then).
-      image: 'assets/img/strada.jpg',
-      post: null,
-      blurb: 'Rugged pickup for provincial roads, gear and cargo — built for Negros adventures.',
-      specs: [
-        ['Body type', 'Pickup truck'],
-        ['Seating', 'To be confirmed'],
-        ['Transmission', 'To be confirmed'],
-        ['Fuel', 'To be confirmed']
+      "id": "mirage",
+      "name": "Mitsubishi Mirage",
+      "type": "Sedan",
+      "image": "assets/img/fleet-mirage.jpg",
+      "blurb": "Easy-to-drive 5-seater for city errands, airport runs and day trips around Negros.",
+      "specs": [
+        [
+          "Category",
+          "Sedan"
+        ],
+        [
+          "Seating",
+          "5 seats"
+        ],
+        [
+          "Transmission",
+          "Automatic"
+        ],
+        [
+          "Model year",
+          "To be confirmed"
+        ]
       ],
-      rate: null
+      "rate": null
+    },
+    {
+      "id": "ecosport",
+      "name": "Ford EcoSport",
+      "type": "Sedan",
+      "image": "assets/img/fleet-ecosport.jpg",
+      "blurb": "Easy-to-drive 5-seater for city errands, airport runs and day trips around Negros.",
+      "specs": [
+        [
+          "Category",
+          "Sedan"
+        ],
+        [
+          "Seating",
+          "5 seats"
+        ],
+        [
+          "Transmission",
+          "Automatic"
+        ],
+        [
+          "Model year",
+          "To be confirmed"
+        ]
+      ],
+      "rate": null
+    },
+    {
+      "id": "raize",
+      "name": "Toyota Raize",
+      "type": "Sedan",
+      "image": "assets/img/fleet-raize.jpg",
+      "blurb": "Easy-to-drive 5-seater for city errands, airport runs and day trips around Negros.",
+      "specs": [
+        [
+          "Category",
+          "Sedan"
+        ],
+        [
+          "Seating",
+          "5 seats"
+        ],
+        [
+          "Transmission",
+          "Automatic"
+        ],
+        [
+          "Model year",
+          "To be confirmed"
+        ]
+      ],
+      "rate": null
+    },
+    {
+      "id": "montero",
+      "name": "Mitsubishi Montero 4x2",
+      "type": "SUV",
+      "image": "assets/img/fleet-montero.jpg",
+      "blurb": "Spacious 7–8 seater SUV for family trips and out-of-town drives.",
+      "specs": [
+        [
+          "Category",
+          "SUV"
+        ],
+        [
+          "Seating",
+          "7–8 seats"
+        ],
+        [
+          "Transmission",
+          "Automatic"
+        ],
+        [
+          "Model year",
+          "2025"
+        ]
+      ],
+      "rate": null
+    },
+    {
+      "id": "fortuner",
+      "name": "Toyota Fortuner 4x2",
+      "type": "SUV",
+      "image": "assets/img/fleet-fortuner.jpg",
+      "blurb": "Spacious 7–8 seater SUV for family trips and out-of-town drives.",
+      "specs": [
+        [
+          "Category",
+          "SUV"
+        ],
+        [
+          "Seating",
+          "7–8 seats"
+        ],
+        [
+          "Transmission",
+          "Automatic"
+        ],
+        [
+          "Model year",
+          "2025"
+        ]
+      ],
+      "rate": null
+    },
+    {
+      "id": "innova",
+      "name": "Toyota Innova",
+      "type": "MPV",
+      "image": "assets/img/fleet-innova.jpg",
+      "blurb": "Roomy 7–8 seater MPV — great for families and barkada road trips.",
+      "specs": [
+        [
+          "Category",
+          "MPV"
+        ],
+        [
+          "Seating",
+          "7–8 seats"
+        ],
+        [
+          "Transmission",
+          "Automatic"
+        ],
+        [
+          "Model year",
+          "2025"
+        ]
+      ],
+      "rate": null
+    },
+    {
+      "id": "ertiga",
+      "name": "Suzuki Ertiga",
+      "type": "MPV",
+      "image": "assets/img/fleet-ertiga.jpg",
+      "blurb": "Roomy 7–8 seater MPV — great for families and barkada road trips.",
+      "specs": [
+        [
+          "Category",
+          "MPV"
+        ],
+        [
+          "Seating",
+          "7–8 seats"
+        ],
+        [
+          "Transmission",
+          "Manual"
+        ],
+        [
+          "Model year",
+          "2025"
+        ]
+      ],
+      "rate": null
+    },
+    {
+      "id": "avanza",
+      "name": "Toyota Avanza",
+      "type": "MPV",
+      "image": "assets/img/fleet-avanza.jpg",
+      "blurb": "Roomy 7–8 seater MPV — great for families and barkada road trips.",
+      "specs": [
+        [
+          "Category",
+          "MPV"
+        ],
+        [
+          "Seating",
+          "7–8 seats"
+        ],
+        [
+          "Transmission",
+          "Automatic"
+        ],
+        [
+          "Model year",
+          "2025"
+        ]
+      ],
+      "rate": null
+    },
+    {
+      "id": "xpander",
+      "name": "Mitsubishi Xpander",
+      "type": "MPV",
+      "image": "assets/img/fleet-xpander.jpg",
+      "blurb": "Roomy 7–8 seater MPV — great for families and barkada road trips.",
+      "specs": [
+        [
+          "Category",
+          "MPV"
+        ],
+        [
+          "Seating",
+          "7–8 seats"
+        ],
+        [
+          "Transmission",
+          "Automatic"
+        ],
+        [
+          "Model year",
+          "2024"
+        ]
+      ],
+      "rate": null
+    },
+    {
+      "id": "dmax",
+      "name": "Isuzu D-Max",
+      "type": "Pickup",
+      "image": "assets/img/fleet-dmax.jpg",
+      "blurb": "5-seater pickup with a 1-ton cargo bed for gear, cargo and provincial roads.",
+      "specs": [
+        [
+          "Category",
+          "Pickup"
+        ],
+        [
+          "Seating",
+          "5 seats"
+        ],
+        [
+          "Transmission",
+          "Automatic"
+        ],
+        [
+          "Cargo",
+          "1-ton cargo bed"
+        ]
+      ],
+      "rate": null
+    },
+    {
+      "id": "strada",
+      "name": "Mitsubishi Strada",
+      "type": "Pickup",
+      "image": "assets/img/fleet-strada.jpg",
+      "blurb": "5-seater pickup with a 1-ton cargo bed for gear, cargo and provincial roads.",
+      "specs": [
+        [
+          "Category",
+          "Pickup"
+        ],
+        [
+          "Seating",
+          "5 seats"
+        ],
+        [
+          "Transmission",
+          "Automatic"
+        ],
+        [
+          "Cargo",
+          "1-ton cargo bed"
+        ]
+      ],
+      "rate": null
+    },
+    {
+      "id": "triton",
+      "name": "Mitsubishi Triton",
+      "type": "Pickup",
+      "image": "assets/img/fleet-triton.jpg",
+      "blurb": "5-seater pickup with a 1-ton cargo bed for gear, cargo and provincial roads.",
+      "specs": [
+        [
+          "Category",
+          "Pickup"
+        ],
+        [
+          "Seating",
+          "5 seats"
+        ],
+        [
+          "Transmission",
+          "Automatic"
+        ],
+        [
+          "Cargo",
+          "1-ton cargo bed"
+        ]
+      ],
+      "rate": null
+    },
+    {
+      "id": "navara",
+      "name": "Nissan Navara",
+      "type": "Pickup",
+      "image": "assets/img/fleet-navara.jpg",
+      "blurb": "5-seater pickup with a 1-ton cargo bed for gear, cargo and provincial roads.",
+      "specs": [
+        [
+          "Category",
+          "Pickup"
+        ],
+        [
+          "Seating",
+          "5 seats"
+        ],
+        [
+          "Transmission",
+          "Automatic"
+        ],
+        [
+          "Cargo",
+          "1-ton cargo bed"
+        ]
+      ],
+      "rate": null
+    },
+    {
+      "id": "carry",
+      "name": "Suzuki Carry UV",
+      "type": "Cargo Van",
+      "image": "assets/img/fleet-carry.jpg",
+      "blurb": "15–16 seater utility van with 800 kg cargo capacity — people or goods.",
+      "specs": [
+        [
+          "Category",
+          "Cargo Van"
+        ],
+        [
+          "Seating",
+          "15–16 seats"
+        ],
+        [
+          "Transmission",
+          "To be confirmed"
+        ],
+        [
+          "Cargo",
+          "800 kg cargo"
+        ]
+      ],
+      "rate": null
+    },
+    {
+      "id": "l300",
+      "name": "Mitsubishi L300",
+      "type": "Cargo Van",
+      "image": "assets/img/fleet-l300.jpg",
+      "blurb": "15–16 seater utility van with 800 kg cargo capacity — people or goods.",
+      "specs": [
+        [
+          "Category",
+          "Cargo Van"
+        ],
+        [
+          "Seating",
+          "15–16 seats"
+        ],
+        [
+          "Transmission",
+          "To be confirmed"
+        ],
+        [
+          "Cargo",
+          "800 kg cargo"
+        ]
+      ],
+      "rate": null
+    },
+    {
+      "id": "nv350",
+      "name": "Nissan NV350 High Roof",
+      "type": "Urvan",
+      "image": "assets/img/fleet-nv350.jpg",
+      "blurb": "15–16 seater passenger van for group tours, events and company trips.",
+      "specs": [
+        [
+          "Category",
+          "Urvan"
+        ],
+        [
+          "Seating",
+          "15–16 seats"
+        ],
+        [
+          "Transmission",
+          "Automatic & Manual"
+        ],
+        [
+          "Model year",
+          "To be confirmed"
+        ]
+      ],
+      "rate": null
+    },
+    {
+      "id": "hiace",
+      "name": "Toyota Hi-Ace Commuter",
+      "type": "Urvan",
+      "image": "assets/img/fleet-hiace.jpg",
+      "blurb": "15–16 seater passenger van for group tours, events and company trips.",
+      "specs": [
+        [
+          "Category",
+          "Urvan"
+        ],
+        [
+          "Seating",
+          "15–16 seats"
+        ],
+        [
+          "Transmission",
+          "Manual"
+        ],
+        [
+          "Model year",
+          "To be confirmed"
+        ]
+      ],
+      "rate": null
+    },
+    {
+      "id": "grandia",
+      "name": "Toyota Hi-Ace Grandia",
+      "type": "Urvan",
+      "image": "assets/img/fleet-grandia.jpg",
+      "blurb": "15–16 seater passenger van for group tours, events and company trips.",
+      "specs": [
+        [
+          "Category",
+          "Urvan"
+        ],
+        [
+          "Seating",
+          "15–16 seats"
+        ],
+        [
+          "Transmission",
+          "Automatic & Manual"
+        ],
+        [
+          "Model year",
+          "To be confirmed"
+        ]
+      ],
+      "rate": null
     }
   ];
 
@@ -103,7 +587,7 @@
     { key: 'photos', label: 'Vehicle photos: exterior, interior, odometer, fuel level' }
   ];
 
-  var KEY = 'jay-demo-v2';
+  var KEY = 'jay-demo-v3';
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -127,7 +611,7 @@
     }
     var all = REQUIREMENTS.map(function (r) { return r.key; });
     return {
-      blocked: { vios: [iso(addDays(t, 12))], l300: [], mirage: [], strada: [iso(addDays(t, 9))] },
+      blocked: { vios: [iso(addDays(t, 12))], strada: [iso(addDays(t, 9))], hiace: [iso(addDays(t, 6)), iso(addDays(t, 7))] },
       bookings: [
         b('JAY-D1001', 'vios', 2, 2, 'Approved', 'Sample Customer A', '09XX-XXX-0001', 'Official meet-up point', -3, all),
         b('JAY-D1002', 'l300', 4, 1, 'Approved', 'Sample Customer B', '09XX-XXX-0002', 'Official meet-up point', -2, all),
@@ -136,7 +620,10 @@
         b('JAY-D1005', 'vios', -6, 2, 'Completed', 'Sample Customer E', '09XX-XXX-0005', 'Official meet-up point', -10, all),
         b('JAY-D1006', 'l300', 15, 1, 'Declined', 'Sample Customer F', '09XX-XXX-0006', 'Other (subject to approval)', -1, ['info']),
         b('JAY-D1007', 'mirage', 1, 3, 'Approved', 'Sample Customer G', '09XX-XXX-0007', 'Official meet-up point', -4, all),
-        b('JAY-D1008', 'strada', 5, 2, 'Pending', 'Sample Customer H', '09XX-XXX-0008', 'Official meet-up point', 0, ['ids'])
+        b('JAY-D1008', 'strada', 5, 2, 'Pending', 'Sample Customer H', '09XX-XXX-0008', 'Official meet-up point', 0, ['ids']),
+        b('JAY-D1009', 'innova', 3, 4, 'Approved', 'Sample Customer I', '09XX-XXX-0009', 'Official meet-up point', -5, all),
+        b('JAY-D1010', 'grandia', 11, 2, 'Pending', 'Sample Customer J', '09XX-XXX-0010', 'Other location in Bacolod (subject to approval)', 0, []),
+        b('JAY-D1011', 'fortuner', 0, 3, 'Approved', 'Sample Customer K', '09XX-XXX-0011', 'Official meet-up point', -6, all)
       ]
     };
   }

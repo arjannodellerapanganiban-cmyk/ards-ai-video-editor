@@ -183,7 +183,7 @@
     $('#vehGrid').innerHTML = J.VEHICLES.map(function (v) {
       var active = bookings().filter(function (b) { return b.vehicleId === v.id && (b.status === 'Approved' || b.status === 'Pending'); }).length;
       return '<div class="card"><div class="veh-top"><div class="thumb">' + J.media(v, '') + '</div><div><h3>' + esc(v.name) + '</h3>' +
-        '<div class="muted" style="font-size:.85rem">' + esc(v.type) + ' · ' + active + ' active booking(s)' + (/mirage|strada/.test(v.id) ? ' · <span class="gold">photo needed</span>' : '') + '</div></div></div>' +
+        '<div class="muted" style="font-size:.85rem">' + esc(v.type) + ' · ' + active + ' active booking(s)' + '</div></div></div>' +
         '<label class="field" style="display:block"><span style="font-size:.8rem;font-weight:600">Display rate</span></label>' +
         '<div class="inline-field"><input data-rate="' + v.id + '" placeholder="e.g. ₱ ____ / day (leave blank = Ask for rate)" value="' + esc(J.rate(v) || '') + '" aria-label="Rate for ' + esc(v.name) + '">' +
         '<button class="btn btn-gold btn-sm" type="button" data-saverate="' + v.id + '">Save</button></div>' +

@@ -79,9 +79,12 @@
 
   /* ---------- Booking flow ---------- */
   function renderVehiclePick() {
+    var last = null;
     $('#vehiclePick').innerHTML = J.VEHICLES.map(function (v) {
-      return '<button type="button" class="vp" role="radio" aria-checked="' + (booking.vehicleId === v.id) + '" data-vid="' + v.id + '">' +
-        '<div class="vp-img">' + J.media(v, '') + '</div><span>' + esc(v.name) + '<em>' + esc(v.type) + '</em></span></button>';
+      var head = v.type !== last ? '<div class="vp-group" role="presentation">' + esc(v.type) + ' · ' + esc(v.specs[1][1]) + '</div>' : '';
+      last = v.type;
+      return head + '<button type="button" class="vp" role="radio" aria-checked="' + (booking.vehicleId === v.id) + '" data-vid="' + v.id + '">' +
+        '<div class="vp-img">' + J.media(v, '') + '</div><span>' + esc(v.name) + '<em>' + esc(v.specs[2][1]) + '</em></span></button>';
     }).join('');
     $$('#vehiclePick .vp').forEach(function (b) {
       b.addEventListener('click', function () { selectVehicle(b.getAttribute('data-vid')); });

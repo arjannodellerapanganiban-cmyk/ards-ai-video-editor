@@ -21,19 +21,17 @@ Then open http://localhost:8080.
 `noindex` headers keep the demo out of search engines.
 
 ## Photos still needed (drop into `assets/img/`)
-Until these files exist, the site shows a branded placeholder:
+Fleet images (`fleet-*.jpg`) are cropped from the client's "Units Available for Rent" flyer. Still missing:
 
 | File | Used for |
 |---|---|
-| `mirage.jpg` | Mitsubishi Mirage fleet card |
-| `strada.jpg` | Mitsubishi Strada fleet card |
 | `thank-you.jpg` | "Thank you" banner (1672×941) |
 
 ## Business details still to confirm
 These are marked "To be confirmed" or "Ask for rate" on the site:
 - Rates
 - Security deposit amount
-- Specs: seats, transmission, fuel
+- Fuel type, and model year for units the flyer doesn't list
 - Official meet-up address and hours
 - Facebook page URL
 - Payment methods
