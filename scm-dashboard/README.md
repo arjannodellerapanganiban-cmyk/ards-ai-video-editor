@@ -39,7 +39,7 @@ For development, `npm run dev` runs the API on :3001 and Vite on :5173. To run t
 
 Demo logins: `admin`, `manager`, `editor`, `viewer`, all with password `demo1234`. Set `DEMO_PASSWORD` to change it. **Before using real data:** create real accounts, deactivate the demo accounts, and archive the demo records.
 
-Environment variables: `PORT`, `DB_PATH` (default `./data/scm.db`), `DEMO_PASSWORD`, `SEED_DEMO=false` (start with no demo data), `NODE_ENV=production` (secure cookies, which require HTTPS; set `INSECURE_COOKIE=true` to allow plain HTTP).
+Environment variables: `PORT`, `DB_PATH` (default `./data/scm.db`), `DEMO_PASSWORD`, `SEED_DEMO=false` (start with no demo data), `SECURE_COOKIE=true` (set this when serving over HTTPS).
 
 ## Hosting
 This is a Node server with a SQLite file. It needs a host with a persistent disk, such as Render, Railway, Fly.io, or a small VPS. Purely static hosts (Netlify or Vercel without a server) cannot keep the database. Back up `data/scm.db` regularly.

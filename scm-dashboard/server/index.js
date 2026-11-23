@@ -62,7 +62,7 @@ app.post('/api/auth/login', wrap((req, res) => {
   const now = nowUtc();
   db.prepare('INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES (?,?,?,?)').run(token, u.id, now, new Date(Date.now() + SESSION_HOURS * 3600000).toISOString());
   audit({ user: u, action: 'login' });
-  res.cookie(COOKIE, token, { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production' && process.env.INSECURE_COOKIE !== 'true', maxAge: SESSION_HOURS * 3600000 });
+  res.cookie(COOKIE, token, { httpOnly: true, sameSite: 'lax', secure: process.env.SECURE_COOKIE === 'true', maxAge: SESSION_HOURS * 3600000 });
   res.json({ user: publicUser(u) });
 }));
 

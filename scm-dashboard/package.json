@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "concurrently -k -n api,web -c blue,magenta \"node --watch --no-warnings=ExperimentalWarning server/index.js\" \"vite\"",
     "build": "vite build",
-    "start": "NODE_ENV=production node --no-warnings=ExperimentalWarning server/index.js",
+    "start": "node --no-warnings=ExperimentalWarning server/index.js",
     "test": "node --no-warnings=ExperimentalWarning --test server/test/*.test.js"
   },
   "dependencies": {
