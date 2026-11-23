@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Owner Dashboard (Demo) | J.A.Y Car Rental</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#121316">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body class="admin">
+<div class="demo-bar" role="note"><strong>Dashboard preview</strong> — sample data only, stored in this browser. A production version would require a secure owner login.</div>
+
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="index.html"><img src="assets/img/logo-180.png" alt="" width="40" height="40"><span><b>J.A.Y Admin</b><small>Owner dashboard</small></span></a>
+    <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+      <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+      <button role="tab" data-tab="bookings">Bookings <span class="badge" id="pendingBadge"></span></button>
+      <button role="tab" data-tab="calendar">Calendar</button>
+      <button role="tab" data-tab="vehicles">Vehicles</button>
+    </nav>
+    <div class="side-foot">
+      <a class="btn btn-ghost btn-sm" href="index.html">← View website</a>
+      <button class="btn btn-ghost btn-sm" type="button" id="resetDemo">Reset demo data</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- OVERVIEW -->
+    <section class="tab-panel" id="tab-overview" role="tabpanel">
+      <header class="page-head"><div><h1>Good day, J.A.Y team</h1><p class="muted" id="todayLabel"></p></div>
+        <a class="btn btn-gold btn-sm" href="index.html#book" target="_blank" rel="noopener">+ Test a booking</a></header>
+      <div class="kpis" id="kpis"></div>
+      <div class="two-col">
+        <div class="card"><div class="card-head"><h2>New requests</h2><button class="link" data-goto="bookings">View all →</button></div><div id="recentList"></div></div>
+        <div class="card"><div class="card-head"><h2>Upcoming releases</h2></div><div id="upcomingList"></div></div>
+      </div>
+    </section>
+
+    <!-- BOOKINGS -->
+    <section class="tab-panel" id="tab-bookings" role="tabpanel" hidden>
+      <header class="page-head"><div><h1>Booking requests</h1><p class="muted">Review requests, verify requirements and update status. Customers are never auto-confirmed.</p></div></header>
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="Search name, phone or reference…" aria-label="Search bookings">
+        <div class="filters" id="statusFilters" role="group" aria-label="Filter by status" style="margin:0"></div>
+      </div>
+      <div class="card" style="padding:0"><div class="table-wrap"><table class="tbl" id="bookingTable">
+        <thead><tr><th>Reference</th><th>Customer</th><th>Vehicle</th><th>Dates</th><th>Pickup</th><th>Requirements</th><th>Status</th></tr></thead>
+        <tbody></tbody></table></div>
+        <p class="muted empty" id="emptyMsg" hidden>No bookings match your filters.</p>
+      </div>
+    </section>
+
+    <!-- CALENDAR -->
+    <section class="tab-panel" id="tab-calendar" role="tabpanel" hidden>
+      <header class="page-head"><div><h1>Reservation calendar</h1><p class="muted">All vehicles at a glance. Tap a booking to open it.</p></div>
+        <div class="cal-nav"><button class="icon-btn" id="tlPrev" aria-label="Previous month">‹</button><b id="tlMonth" class="tl-month"></b><button class="icon-btn" id="tlNext" aria-label="Next month">›</button></div></header>
+      <div class="card" style="padding:0"><div class="timeline-wrap" id="timeline"></div></div>
+      <div class="legend" style="margin-top:12px"><span><i class="lg-av" style="background:#3fb97a"></i>Approved</span><span><i style="background:#e3a53c"></i>Pending</span><span><i style="background:#5b9cf0"></i>Completed</span><span><i class="lg-bk"></i>Blocked by owner</span></div>
+    </section>
+
+    <!-- VEHICLES -->
+    <section class="tab-panel" id="tab-vehicles" role="tabpanel" hidden>
+      <header class="page-head"><div><h1>Vehicle management</h1><p class="muted">Edit rates and block dates for maintenance or personal use. Blocked dates disappear from the public calendar.</p></div></header>
+      <div class="veh-grid" id="vehGrid"></div>
+    </section>
+  </main>
+</div>
+
+<!-- Booking drawer -->
+<div class="drawer-bg" id="drawerBg" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+  <button class="icon-btn modal-close" type="button" aria-label="Close" id="drawerClose">✕</button>
+  <div id="drawerBody"></div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/calendar.js"></script>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>
