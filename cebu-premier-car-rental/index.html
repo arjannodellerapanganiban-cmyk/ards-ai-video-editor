@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Book a Car in Cebu | Cebu Premier Car Rental</title>
+<meta name="description" content="Book your Cebu car rental online — Wigo, Vios, Xpander, Innova, Veloz, Rush, Fortuner, Montero, 12-seater van and pickup. Daily, weekly and monthly rates with delivery across Metro Cebu.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1a33">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo-160.png">
+<link rel="preload" as="image" href="assets/img/hero-cebu.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="demo-bar" role="note"><b>Demo preview</b> by ARDS Digital Marketing · Booking requests on this page are not sent to Cebu Premier.</div>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a href="#top" class="brand" aria-label="Cebu Premier Car Rental — home">
+      <span class="brand-badge"><img src="assets/logo-160.png" alt="" width="46" height="46"></span>
+      <span class="brand-txt"><b>Cebu Premier</b><small>Car Rental Services</small></span>
+    </a>
+    <nav class="links" aria-label="Main">
+      <a href="#fleet">Fleet</a><a href="#book">Book</a><a href="#services">Services</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
+    </nav>
+    <div class="nav-r">
+      <span class="live"><i></i>Mon–Sun · 8AM–8PM</span>
+      <a class="btn btn-gold magnetic" href="#book"><span>Book Now</span></a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true"><img src="assets/img/hero-cebu.webp" alt="" width="1920" height="1100" fetchpriority="high"></div>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <canvas id="sparkles" aria-hidden="true"></canvas>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow reveal">Explore Cebu your way</p>
+        <h1 class="reveal" style="--d:.08s">Car rental in Cebu,<br><em>premier</em> from the first mile.</h1>
+        <p class="lead reveal" style="--d:.16s">Reliable, well-maintained vehicles and exceptional service — from city hatchbacks to 12-seater vans. Choose your car, set your schedule and send your booking in minutes.</p>
+        <ul class="chips reveal" style="--d:.24s">
+          <li><b data-count="10">0</b> vehicle models</li>
+          <li>From <b>₱1,500</b>/day</li>
+          <li>Daily · weekly · monthly</li>
+        </ul>
+      </div>
+
+      <!-- Quick booking widget -->
+      <form class="quick reveal" style="--d:.2s" id="quick" aria-label="Quick booking">
+        <div class="quick-head"><span class="dot-live"></span><b>Quick booking</b><small>Takes under a minute</small></div>
+        <label class="q-field"><span>Vehicle</span><select id="qCar"></select></label>
+        <div class="q-row">
+          <label class="q-field"><span>Pickup date</span><input type="date" id="qDate"></label>
+          <label class="q-field"><span>Package</span><select id="qPkg"></select></label>
+        </div>
+        <label class="q-field"><span>Pick up &amp; delivery</span><select id="qLoc"></select></label>
+        <div class="q-price"><small>Listed rate</small><b id="qRate">—</b></div>
+        <button class="btn btn-gold btn-lg btn-block magnetic" type="submit"><span>Continue booking</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </form>
+    </div>
+
+    <!-- motion: road with travelling car along hero base -->
+    <div class="hero-road" aria-hidden="true">
+      <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+        <defs><linearGradient id="gGold" x1="0" x2="1"><stop offset="0" stop-color="#f6e3a6"/><stop offset=".5" stop-color="#d4ad55"/><stop offset="1" stop-color="#b88a33"/></linearGradient></defs>
+        <path id="roadPath" d="M-20 92 C 240 40, 420 118, 720 74 S 1180 30, 1460 70" fill="none"/>
+        <use href="#roadPath" stroke="rgba(7,18,38,.85)" stroke-width="34"/>
+        <use href="#roadPath" stroke="url(#gGold)" stroke-width="1.6" class="draw" transform="translate(0,-17)"/>
+        <use href="#roadPath" stroke="url(#gGold)" stroke-width="1.6" class="draw" transform="translate(0,17)"/>
+        <use href="#roadPath" stroke="#f5e6b8" stroke-width="2" stroke-dasharray="16 18" class="lane"/>
+      </svg>
+      <svg viewBox="0 0 1440 120" preserveAspectRatio="none" class="road-car-layer">
+        <g class="car">
+          <g transform="translate(-24 -12)">
+            <rect x="0" y="5" width="48" height="16" rx="7" fill="url(#gGold)"/>
+            <path d="M10 6 L17 -3 H33 L40 6 Z" fill="#f6e7b9"/>
+            <circle cx="12" cy="21" r="4.5" fill="#0b1a33" stroke="#f3dc95" stroke-width="1.5"/><circle cx="37" cy="21" r="4.5" fill="#0b1a33" stroke="#f3dc95" stroke-width="1.5"/>
+            <circle cx="49" cy="12" r="3" fill="#fff7d6"/><path d="M52 12 L110 4 L110 20 Z" fill="#fff3c4" opacity=".18"/>
+          </g>
+          <animateMotion dur="11s" repeatCount="indefinite" rotate="auto" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".4 0 .6 1"><mpath href="#roadPath"/></animateMotion>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <div class="marquee" aria-label="Highlights">
+    <div class="marquee-track">
+      <span>Helpful rental support</span><i>✦</i><span>Wide vehicle selection</span><i>✦</i><span>Safe &amp; secure rentals</span><i>✦</i><span>Self-drive</span><i>✦</i><span>With driver</span><i>✦</i><span>Airport transfers</span><i>✦</i>
+      <span>Helpful rental support</span><i>✦</i><span>Wide vehicle selection</span><i>✦</i><span>Safe &amp; secure rentals</span><i>✦</i><span>Self-drive</span><i>✦</i><span>With driver</span><i>✦</i><span>Airport transfers</span><i>✦</i>
+    </div>
+  </div>
+
+  <!-- FLEET -->
+  <section class="fleet" id="fleet">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="eyebrow dark">Choose your vehicle</p>
+        <h2>A ride for every <em>adventure</em></h2>
+        <p>Compare seating, transmission and listed rates. Tap a car to start your booking.</p>
+      </div>
+      <div class="filters reveal" id="filters" role="group" aria-label="Filter by category"></div>
+      <div class="cars" id="cars"></div>
+      <p class="fine">Listed rates are starting reference points. Availability, final rates, inclusions and rental terms are confirmed by the Cebu Premier team.</p>
+    </div>
+  </section>
+
+  <!-- BOOKING -->
+  <section class="book" id="book">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="eyebrow dark">Booking request</p>
+        <h2>Reserve your ride in <em>four</em> steps</h2>
+        <p>See your estimated total as you go. Nothing is charged online — our team confirms availability and the final quote with you.</p>
+      </div>
+      <div class="book-grid">
+        <form class="panel reveal" id="bookForm" novalidate>
+          <ol class="stepper" aria-label="Booking progress">
+            <li class="on"><span>1</span>Vehicle</li><li><span>2</span>Schedule</li><li><span>3</span>Details</li><li><span>4</span>Review</li>
+            <div class="stepper-bar"><i id="stepBar"></i></div>
+          </ol>
+
+          <section class="step active" data-step="1" aria-label="Step 1: Vehicle">
+            <h3>Which car would you like?</h3>
+            <div class="pick" id="pick" role="radiogroup" aria-label="Vehicle"></div>
+            <p class="err-msg" id="err1" role="alert"></p>
+            <div class="actions"><span></span><button type="button" class="btn btn-navy" data-next>Continue <span aria-hidden="true">→</span></button></div>
+          </section>
+
+          <section class="step" data-step="2" aria-label="Step 2: Schedule">
+            <h3>Package &amp; schedule</h3>
+            <div class="lbl">Rental package</div>
+            <div class="seg" id="pkgSeg" role="radiogroup" aria-label="Package"></div>
+            <div class="grid2">
+              <div class="field"><label id="qtyLbl">Number of days</label>
+                <div class="num"><button type="button" data-qty="-1" aria-label="Decrease">−</button><output id="qty">1</output><button type="button" data-qty="1" aria-label="Increase">+</button></div></div>
+              <div class="field"><label for="pTime">Pickup time</label><select id="pTime"></select></div>
+            </div>
+            <div class="lbl">Pickup date <span class="req">*</span> <span class="hint-inline" id="retHint">Select a date</span></div>
+            <div class="cal" id="cal"></div>
+            <div class="lbl">Pick up &amp; delivery <span class="req">*</span></div>
+            <div class="loc" id="locSeg" role="radiogroup" aria-label="Pick up and delivery location"></div>
+            <div class="grid2">
+              <div><div class="lbl">Mode of payment</div><div class="seg small" id="paySeg" role="radiogroup" aria-label="Mode of payment"></div></div>
+              <div><div class="lbl">Service</div><div class="seg small" id="svcSeg" role="radiogroup" aria-label="Service type"></div></div>
+            </div>
+            <p class="err-msg" id="err2" role="alert"></p>
+            <div class="actions"><button type="button" class="btn btn-ghost" data-prev>← Back</button><button type="button" class="btn btn-navy" data-next>Continue <span aria-hidden="true">→</span></button></div>
+          </section>
+
+          <section class="step" data-step="3" aria-label="Step 3: Your details">
+            <h3>Your details</h3>
+            <div class="grid2">
+              <div class="field float-lbl"><input id="fName" placeholder=" " autocomplete="name"><label for="fName">Full name *</label><small class="fe">Please enter your full name.</small></div>
+              <div class="field float-lbl"><input id="fPhone" placeholder=" " type="tel" inputmode="tel" autocomplete="tel"><label for="fPhone">Phone *</label><small class="fe">Enter a valid mobile number, e.g. 0917 123 4567.</small></div>
+              <div class="field float-lbl full"><input id="fEmail" placeholder=" " type="email" autocomplete="email"><label for="fEmail">Email *</label><small class="fe">Please enter a valid email address.</small></div>
+            </div>
+            <div class="field" style="margin-top:14px"><label for="fNotes">Trip details</label><textarea id="fNotes" placeholder="Flight number, destination, passengers, special requests…"></textarea></div>
+            <div class="actions"><button type="button" class="btn btn-ghost" data-prev>← Back</button><button type="button" class="btn btn-navy" data-next>Review booking <span aria-hidden="true">→</span></button></div>
+          </section>
+
+          <section class="step" data-step="4" aria-label="Step 4: Review">
+            <h3>Review &amp; send</h3>
+            <div class="review" id="review"></div>
+            <label class="check"><input type="checkbox" id="agree"><span>I understand this is a booking <b>request</b>. Listed rates are reference amounts; availability, the final quote and rental terms are confirmed by Cebu Premier before my booking is finalized.</span></label>
+            <p class="err-msg" id="err4" role="alert"></p>
+            <div class="actions"><button type="button" class="btn btn-ghost" data-prev>← Back</button><button type="submit" class="btn btn-gold btn-lg magnetic"><span>Send booking request</span></button></div>
+          </section>
+
+          <section class="step" data-step="5" aria-live="polite"><div class="done" id="done"></div></section>
+        </form>
+
+        <!-- Live ticket -->
+        <aside class="ticket reveal" style="--d:.1s" aria-label="Booking summary">
+          <div class="t-media" id="tMedia"><div class="t-ph">Select a vehicle</div></div>
+          <div class="t-body">
+            <div class="ticket-top">
+              <div><small>Booking request</small><b id="tCar">No vehicle yet</b></div>
+              <span class="pill" id="tStatus">Draft</span>
+            </div>
+            <div class="route">
+              <div><small>Pickup</small><b id="tFrom">—</b><span id="tFromLoc">Choose location</span></div>
+              <div class="route-line"><svg viewBox="0 0 120 24" aria-hidden="true"><path d="M2 12 H118" stroke="#d4ad55" stroke-width="2" stroke-dasharray="4 6" class="dash-run"/><g class="mini-car"><rect x="-9" y="6" width="18" height="9" rx="4"/><circle cx="-4" cy="16" r="2.4" fill="#d4ad55"/><circle cx="5" cy="16" r="2.4" fill="#d4ad55"/></g></svg></div>
+              <div class="r"><small>Return</small><b id="tTo">—</b><span id="tPkg">Package</span></div>
+            </div>
+            <div class="perf" aria-hidden="true"></div>
+            <dl class="tdl" id="tLines"></dl>
+            <div class="t-total"><span>Estimated total</span><b id="tTotal">₱0</b></div>
+            <p class="tnote">Estimate based on listed rates. Final quote, deposits and inclusions are confirmed by the Cebu Premier team.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="services" id="services">
+    <div class="wrap">
+      <div class="sec-head reveal"><p class="eyebrow">What we offer</p><h2>Services that fit <em>your</em> plans</h2>
+        <p class="lead-s">Explore a few ways to get around Cebu. Service inclusions and availability are confirmed during your inquiry.</p></div>
+      <div class="svc-grid">
+        <article class="svc glow-card reveal"><span class="num-badge">01</span><h3>Self-drive rental</h3><p>Take the wheel and make your own itinerary — independent city drives, errands and spontaneous getaways.</p></article>
+        <article class="svc glow-card reveal" style="--d:.08s"><span class="num-badge">02</span><h3>Car rental with driver</h3><p>Prefer to focus on the journey? Ask about vehicle arrangements with a driver for personal trips, business or sightseeing.</p></article>
+        <article class="svc glow-card reveal" style="--d:.16s"><span class="num-badge">03</span><h3>Airport &amp; point-to-point</h3><p>Arriving at Mactan–Cebu International Airport? Share your flight and destination so we can confirm transfer options.</p></article>
+        <article class="svc glow-card reveal" style="--d:.24s"><span class="num-badge">04</span><h3>Group &amp; extended rentals</h3><p>Travelling with friends, family or colleagues? Discuss vehicles for groups, longer stays and work trips.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY (parallax banner) -->
+  <section class="why" id="why">
+    <div class="why-bg" aria-hidden="true"><img src="assets/img/why-cebu.webp" alt="" loading="lazy" width="1800" height="600"></div>
+    <div class="wrap why-in">
+      <div class="sec-head reveal"><p class="eyebrow">Why choose us</p><h2>Your trusted car rental partner in <em>Cebu</em></h2></div>
+      <div class="why-grid">
+        <div class="why-item reveal"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M17 24l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" class="tick"/></svg><h3>Well-maintained &amp; reliable</h3><p>Clean, safe and regularly serviced vehicles for your peace of mind.</p></div>
+        <div class="why-item reveal" style="--d:.08s"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="10" width="32" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 18h32M16 6v8M32 6v8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="18" cy="27" r="2" fill="currentColor" class="d1"/><circle cx="24" cy="27" r="2" fill="currentColor" class="d2"/><circle cx="30" cy="27" r="2" fill="currentColor" class="d3"/></svg><h3>Flexible rental options</h3><p>Daily, weekly and long-term rentals to suit your plans.</p></div>
+        <div class="why-item reveal" style="--d:.16s"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M24 13v11l7 5" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" class="hand"/></svg><h3>Hassle-free experience</h3><p>Easy booking process and friendly, professional support.</p></div>
+        <div class="why-item reveal" style="--d:.24s"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 43s13-11.3 13-22a13 13 0 10-26 0c0 10.7 13 22 13 22z" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="24" cy="21" r="4.5" fill="currentColor" class="bob"/></svg><h3>Local expertise</h3><p>Discover Cebu like a local with our insider tips and recommendations.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq" id="faq">
+    <div class="wrap faq-grid">
+      <div class="reveal"><p class="eyebrow dark">Helpful answers</p><h2>Frequently asked <em>questions</em></h2>
+        <p class="muted">Information to help you choose a vehicle and send an informed booking request.</p>
+        <img class="faq-img" src="assets/img/about-cebu.webp" alt="Cebu Premier rental vehicles parked in front of a historic Cebu church" loading="lazy" width="1200" height="800"></div>
+      <div class="faq-list reveal" style="--d:.08s">
+        <details><summary>What types of cars can I rent in Cebu?</summary><p>Hatchbacks, sedans, MPVs, SUVs, vans and pickup trucks. The exact vehicle and dates are subject to confirmation.</p></details>
+        <details><summary>Can I request a self-drive rental car?</summary><p>Yes. Inquire about self-drive options and our team will confirm the available vehicle, driver requirements and rental conditions.</p></details>
+        <details><summary>Do you offer car rental with a driver?</summary><p>You can ask about a rental arrangement with a driver. Include your dates, number of passengers and intended route when you book.</p></details>
+        <details><summary>Can I arrange a pickup from Mactan–Cebu International Airport?</summary><p>Yes — choose “Mactan Airport” as your pick up &amp; delivery point and add your flight details so our team can confirm arrangements.</p></details>
+        <details><summary>Can I choose a particular car model?</summary><p>You can request a specific vehicle from the fleet. Our team confirms whether it is available on your dates.</p></details>
+        <details><summary>Are the rates final?</summary><p>The listed amounts are starting reference points. Final pricing, deposits, inclusions, availability and rental conditions are confirmed before your booking is finalized.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="cta-bg" aria-hidden="true"><img src="assets/img/cta-cebu.webp" alt="" loading="lazy" width="1800" height="675"></div>
+    <div class="wrap cta-in reveal">
+      <h2>Ready to explore <em>Cebu?</em></h2>
+      <p>Book your car today and discover Cebu at your own pace.</p>
+      <a class="btn btn-gold btn-lg magnetic" href="#book"><span>Book Now</span></a>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact" id="contact">
+    <div class="wrap contact-grid">
+      <div class="reveal">
+        <p class="eyebrow">Contact us</p>
+        <h2>Let’s make your journey <em>happen</em></h2>
+        <p class="lead-s">Questions about a vehicle, rental arrangements or your itinerary? Message us with your trip details.</p>
+        <img class="contact-logo" src="assets/img/logo-wide.webp" alt="Cebu Premier Car Rental Services" width="900" height="282" loading="lazy">
+      </div>
+      <div class="c-cards">
+        <a class="c-card reveal" href="https://www.facebook.com/cebupremiercarrentalservices" target="_blank" rel="noopener"><span class="c-ico">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3C7 3 3 6.7 3 11.3c0 2.6 1.3 4.9 3.3 6.4V21l3-1.7c.9.3 1.8.4 2.7.4 5 0 9-3.7 9-8.3S17 3 12 3z"/><path d="M7.5 13.5l3-3 2.5 2 3.5-3.5"/></svg></span>
+          <span><small>Facebook &amp; Messenger</small><b>Cebu Premier Car Rental Services</b></span></a>
+        <a class="c-card reveal" style="--d:.06s" href="tel:+639770377654"><span class="c-ico">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.4 1.8.7 2.7a2 2 0 01-.5 2.1L8 9.8a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.7.7a2 2 0 011.7 2z"/></svg></span>
+          <span><small>Call / WhatsApp</small><b>0977 037 7654</b></span></a>
+        <a class="c-card reveal" style="--d:.12s" href="https://www.google.com/maps/search/?api=1&amp;query=631+Dad+Cleland+Ave,+Looc,+Lapu-Lapu+City,+Cebu+6015" target="_blank" rel="noopener"><span class="c-ico">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.1 7-12a7 7 0 10-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+          <span><small>Address</small><b>631 Dad Cleland Ave., Looc, Lapu-Lapu City 6015</b></span></a>
+        <div class="c-card reveal" style="--d:.18s"><span class="c-ico">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <span><small>Office hours</small><b>Mon – Sun · 8:00 AM – 8:00 PM</b></span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>© <span id="yr"></span> Cebu Premier Car Rental · Cebu, Philippines</span>
+    <span>Vehicle photos: Wikimedia Commons contributors (CC BY-SA) · Demo booking page by ARDS Digital Marketing</span>
+  </div>
+</footer>
+
+<a class="m-book btn btn-gold" href="#book"><span>Book Now</span></a>
+
+<script src="app.js"></script>
+</body>
+</html>
