@@ -41,17 +41,17 @@ python3 .claude/skills/veo-3-1-lite/scripts/veo.py \
 
 Options:
 
-| Flag | Values | Notes |
-|---|---|---|
-| `--prompt` | text (required) | Keep it under about 1,000 tokens. Describe subject, action, setting, camera and lighting. |
-| `--image` | jpg/png path | Optional first frame (image-to-video). |
-| `--negative` | text | Things to avoid, e.g. "text overlays, logos, distorted wheels". |
-| `--aspect` | `16:9`, `9:16` | Use `9:16` for Reels and TikTok. |
-| `--duration` | `4`, `6`, `8` | Seconds. |
-| `--resolution` | `720p`, `1080p` | 1080p may require an 8 s duration. |
-| `--person` | e.g. `allow_adult`, `dont_allow` | Optional `personGeneration` setting. Omitted by default. |
-| `--seed` | integer | Optional, for more repeatable results. |
-| `--model` | model ID | Defaults to `veo-3.1-lite-generate-preview`. |
+| Flag           | Values                           | Notes                                                                                     |
+| -------------- | -------------------------------- | ----------------------------------------------------------------------------------------- |
+| `--prompt`     | text (required)                  | Keep it under about 1,000 tokens. Describe subject, action, setting, camera and lighting. |
+| `--image`      | jpg/png path                     | Optional first frame (image-to-video).                                                    |
+| `--negative`   | text                             | Things to avoid, e.g. "text overlays, logos, distorted wheels".                           |
+| `--aspect`     | `16:9`, `9:16`                   | Use `9:16` for Reels and TikTok.                                                          |
+| `--duration`   | `4`, `6`, `8`                    | Seconds.                                                                                  |
+| `--resolution` | `720p`, `1080p`                  | 1080p may require an 8 s duration.                                                        |
+| `--person`     | e.g. `allow_adult`, `dont_allow` | Optional `personGeneration` setting. Omitted by default.                                  |
+| `--seed`       | integer                          | Optional, for more repeatable results.                                                    |
+| `--model`      | model ID                         | Defaults to `veo-3.1-lite-generate-preview`.                                              |
 
 The script submits the job, polls every 10 s (generation usually takes 1–3 minutes), downloads the MP4
 and prints its path. If the API rejects a parameter, it prints the API's error message unchanged.
