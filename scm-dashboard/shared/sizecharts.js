@@ -73,6 +73,16 @@ export function normSize(s) {
   if (/^ONE ?SIZE|^TAILLE UNIQUE|^UNIQUE$|^OS$/.test(v)) v = 'ONE SIZE';
   return v.replace(',', '.');
 }
+// "EU 39 / US 6" -> ['EU 39 / US 6', '39', '6']
+export function sizeCandidates(s) {
+  const n = normSize(s);
+  const parts = n.split(/\s*[/|]\s*/).map((x) => x.replace(/^(EU|US|UK|AU|FR|IT)\s*/, ''));
+  return [...new Set([n, ...parts])];
+}
+export const rowFor = (rows, size) => {
+  const c = sizeCandidates(size);
+  return rows?.find((r) => c.includes(r.size)) || rows?.find((r) => r.alt?.some((a) => c.includes(a))) || null;
+};
 export const isSizeOption = (name) => /taille|size|pointure|maat|größe/i.test(name || '');
 
 // ---------- Measurements ----------
@@ -128,6 +138,8 @@ export function chartFromTable(rows, meta) {
   for (const r of rows.slice(1)) {
     if (!r[0]) continue;
     const row = { size: normSize(r[0]), label: String(r[0]).trim() };
+    const alt = keys.map((k, i) => (k?.startsWith('size_') && r[i] ? normSize(r[i]) : null)).filter(Boolean);
+    if (alt.length) row.alt = alt;
     keys.forEach((k, i) => {
       if (k && k !== 'size' && !k.startsWith('size_')) {
         const p = parseRange(r[i]);
@@ -173,7 +185,7 @@ export const RECS = {
   add_chart: { label: 'Add size chart', tone: 'red', rank: 8 },
 };
 const ISSUE_REC = {
-  missing_chart: 'add_chart', empty_chart: 'fix_rows', conflict: 'remove_duplicate', measure_out: 'adjust', coverage_missing: 'fix_rows',
+  missing_chart: 'add_chart', empty_chart: 'fix_rows', empty_onesize: 'review', conflict: 'remove_duplicate', measure_out: 'adjust', coverage_missing: 'fix_rows',
   size_system: 'add_conversion', inches_only: 'show_cm', mixed_basis: 'review', measure_border: 'review', supplier_missing_sizes: 'review', no_supplier: 'request_supplier',
 };
 export const NON_APPAREL = ['home', 'bags'];
@@ -212,9 +224,10 @@ export function evaluate(product, supplier, settingsIn = {}) {
   const primary = pickPrimary(charts, settings);
 
   if (!oneSize && !charts.some((c) => c.rows?.length)) {
-    add('missing_chart', 'high', charts.length ? 'A size chart is on the page but it has no rows.' : 'No size chart on the product page.');
+    if (charts.length) add('empty_chart', 'high', 'A size guide is on the page but it shows no rows for this product (the sizes sold do not match the chart rows).');
+    else add('missing_chart', 'high', 'No size chart on the product page.');
   }
-  if (oneSize && charts.some((c) => c.source === 'theme' && !c.rows?.length)) add('empty_chart', 'low', 'One-size product shows an empty size guide.');
+  if (oneSize && charts.some((c) => c.source === 'theme' && !c.rows?.length)) add('empty_onesize', 'low', 'One-size product shows an empty size guide.');
 
   // Several charts on one page that disagree.
   const bodyCharts = charts.filter((c) => c.rows?.length && c.basis === 'body');
@@ -245,7 +258,7 @@ export function evaluate(product, supplier, settingsIn = {}) {
   let comparison = [];
   if (primary?.rows?.length && !oneSize) {
     const chartSizes = primary.rows.map((r) => r.size);
-    const missing = sizes.filter((s) => !chartSizes.includes(s));
+    const missing = sizes.filter((s) => !rowFor(primary.rows, s));
     const numericSold = sizes.every((s) => /^\d+(\.\d+)?$/.test(s));
     const soldMax = Math.max(...sizes.map(Number)), chartMin = Math.min(...chartSizes.map(Number));
     if (missing.length && numericSold && soldMax <= 16 && chartMin >= 30) {
@@ -253,7 +266,7 @@ export function evaluate(product, supplier, settingsIn = {}) {
     } else if (missing.length) {
       add('coverage_missing', 'high', `Chart is missing size${missing.length > 1 ? 's' : ''} ${missing.join(', ')}.`);
     }
-    const extra = chartSizes.filter((s) => !sizes.includes(s));
+    const extra = primary.rows.filter((r) => !sizes.some((s) => rowFor([r], s))).map((r) => r.size);
     if (extra.length && !missing.length) add('coverage_extra', 'low', `Chart lists sizes not sold: ${extra.join(', ')}.`);
   }
 
@@ -263,12 +276,12 @@ export function evaluate(product, supplier, settingsIn = {}) {
     else {
       const ease = settings.ease[product.group] || settings.ease.other || {};
       const sup = new Map(supplier.rows.map((r) => [normSize(r.size), r]));
-      const supMissing = sizes.filter((s) => !sup.has(s));
+      const supMissing = sizes.filter((s) => !sup.has(s) && !rowFor(supplier.rows.map((r) => ({ ...r, size: normSize(r.size) })), s));
       if (supMissing.length) add('supplier_missing_sizes', 'medium', `Supplier chart has no values for ${supMissing.join(', ')}.`);
       let worst = 0;
       for (const size of sizes) {
-        const shop = primary?.rows?.find((r) => r.size === size) || null;
-        const s = sup.get(size);
+        const shop = rowFor(primary?.rows, size);
+        const s = sup.get(size) || rowFor(supplier.rows.map((r) => ({ ...r, size: normSize(r.size) })), size);
         const row = { size, cells: [] };
         for (const m of COMPARABLE) {
           const sv = s && parseRange(s[m]);

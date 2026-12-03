@@ -124,3 +124,13 @@ test('converts inch charts to cm and flags them', () => {
   assert.deepEqual(charts[0].rows[0].chest, [86.5, 90]);
   assert.equal(evaluate({ sizes: ['S'], group: 'dresses', charts }, null).recommendation, 'show_cm');
 });
+
+test('matches EU sizes sold against a US chart with an EU column', () => {
+  const html = '<dialog class="mv-sc__dialog"><table><tr><th>US size</th><th>EU</th><th>Foot length (in)</th></tr><tr><td>6</td><td>37</td><td>9.25</td></tr><tr><td>7</td><td>38</td><td>9.5</td></tr></table></dialog>';
+  const { charts } = extractCharts(html);
+  const r1 = evaluate({ sizes: ['37', '38'], group: 'shoes', charts }, null);
+  assert.ok(!r1.issues.some((i) => i.code === 'coverage_missing'));
+  const r2 = evaluate({ sizes: ['EU 37 / US 6', 'EU 38 / US 7'], group: 'shoes', charts }, null);
+  assert.ok(!r2.issues.some((i) => i.code === 'coverage_missing'));
+  assert.equal(evaluate({ sizes: ['S'], group: 'dresses', charts: [{ source: 'theme', rows: [], measures: [] }] }, null).recommendation, 'fix_rows');
+});
