@@ -12,6 +12,7 @@ import ModulePage from './pages/ModulePage.jsx';
 import ActivityLog from './pages/ActivityLog.jsx';
 import Users from './pages/Users.jsx';
 import Playbook from './pages/Playbook.jsx';
+import { SizeChartsOverview, SizeChartsProducts, SupplierCharts, SizeChartRules } from './pages/SizeCharts.jsx';
 
 function App() {
   const { auth, loaded, toasts, can } = useApp();
@@ -23,6 +24,10 @@ function App() {
           <Route element={<Layout />}>
             <Route index element={<Overview />} />
             {Object.entries(ROUTES).map(([e, path]) => <Route key={e} path={path} element={<ModulePage entity={e} />} />)}
+            <Route path="/size-charts" element={<SizeChartsOverview />} />
+            <Route path="/size-charts/products" element={<SizeChartsProducts />} />
+            <Route path="/size-charts/supplier" element={<SupplierCharts />} />
+            <Route path="/size-charts/rules" element={<SizeChartRules />} />
             <Route path="/activity" element={<ActivityLog />} />
             <Route path="/playbook" element={<Playbook />} />
             {can('manage_users') && <Route path="/users" element={<Users />} />}

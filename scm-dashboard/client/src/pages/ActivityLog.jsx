@@ -10,7 +10,7 @@ import DateRangeFilter from '../components/DateRangeFilter.jsx';
 import { DiffTable } from '../components/RecordDrawer.jsx';
 import { Badge, EmptyState } from '../components/ui.jsx';
 
-const ACTION_TONE = { create: 'green', import: 'green', update: 'blue', archive: 'red', restore: 'purple', correct_date: 'amber', login: 'gray', logout: 'gray', export: 'gray', user_create: 'purple', user_update: 'purple', password_change: 'gray' };
+const ACTION_TONE = { create: 'green', import: 'green', update: 'blue', archive: 'red', restore: 'purple', correct_date: 'amber', login: 'gray', logout: 'gray', export: 'gray', user_create: 'purple', user_update: 'purple', password_change: 'gray', sync: 'gray', approve: 'green', dismiss: 'amber' };
 const LIMIT = 50;
 
 export default function ActivityLog() {

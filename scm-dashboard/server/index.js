@@ -9,6 +9,7 @@ import { db, nowUtc, audit, hashPassword, verifyPassword, tx } from './db.js';
 import { ENTITIES, ENTITY_KEYS, ROLES, can, fieldOf } from '../shared/schema.js';
 import { HttpError, listRecords, createRecord, updateRecord, archiveRecord, restoreRecord, recordHistory, getRecord, auditRow } from './records.js';
 import { seedUsers, seedDemoData } from './seed.js';
+import { sizeChartRouter, seedDemoSupplierChart, startScheduler } from './sizecharts.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 3001);
@@ -17,6 +18,7 @@ const COOKIE = 'vn_session';
 
 seedUsers();
 seedDemoData();
+seedDemoSupplierChart(db.prepare("SELECT * FROM users WHERE role = 'admin' ORDER BY id LIMIT 1").get() || { username: 'system' });
 
 const app = express();
 app.disable('x-powered-by');
@@ -285,6 +287,9 @@ app.post('/api/admin/archive-demo', need('clear_demo'), wrap((req, res) => {
   res.json({ archived: rows.length });
 }));
 
+// ---------- Size chart monitor (read-only on Shopify) ----------
+app.use('/api/sc', sizeChartRouter({ need, wrap }));
+
 // ---------- Static client ----------
 const dist = resolve(__dirname, '..', 'dist');
 if (existsSync(dist)) {
@@ -300,5 +305,8 @@ app.use((err, _req, res, _next) => {
   res.status(status).json({ error: status >= 500 ? 'Internal server error' : err.message, details: err.details });
 });
 
-if (process.env.NO_LISTEN !== 'true') app.listen(PORT, () => console.log(`Vita Nostra SCM API listening on http://localhost:${PORT}`));
+if (process.env.NO_LISTEN !== 'true') {
+  app.listen(PORT, () => console.log(`Vita Nostra SCM API listening on http://localhost:${PORT}`));
+  startScheduler();
+}
 export default app;

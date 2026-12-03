@@ -17,7 +17,7 @@ const CRITICAL = '#d03b3b';
 const GRID = '#e1e0d9';
 const AXIS = { fontSize: 11, fill: '#898781' };
 
-const ACTION_LABEL = { create: 'created', update: 'updated', import: 'imported', archive: 'archived', restore: 'restored', correct_date: 'corrected a date on', login: 'signed in', logout: 'signed out', export: 'exported', user_create: 'created user', user_update: 'updated user', password_change: 'changed password' };
+const ACTION_LABEL = { create: 'created', update: 'updated', import: 'imported', archive: 'archived', restore: 'restored', correct_date: 'corrected a date on', login: 'signed in', logout: 'signed out', export: 'exported', user_create: 'created user', user_update: 'updated user', password_change: 'changed password', sync: 'ran', approve: 'approved', dismiss: 'dismissed' };
 
 function Kpi({ icon: Icon, label, value, hint, to, alert }) {
   return (

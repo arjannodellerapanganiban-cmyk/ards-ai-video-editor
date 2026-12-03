@@ -171,7 +171,7 @@ export const ENTITIES = {
       storeField,
       {
         key: 'change_type', label: 'Change type', type: 'select', default: 'Description',
-        options: [opt('Images', 'blue'), opt('Description', 'blue'), opt('Material claim', 'purple'), opt('Price', 'amber'), opt('Availability / NOTAVAILABLE', 'red'), opt('Logo issue', 'red'), opt('Variants', 'blue'), opt('Other', 'gray')],
+        options: [opt('Images', 'blue'), opt('Description', 'blue'), opt('Material claim', 'purple'), opt('Price', 'amber'), opt('Availability / NOTAVAILABLE', 'red'), opt('Logo issue', 'red'), opt('Variants', 'blue'), opt('Size chart', 'amber'), opt('Other', 'gray')],
       },
       { key: 'required_changes', label: 'Required changes', type: 'textarea', required: true },
       { key: 'reason', label: 'Reason / evidence', type: 'textarea' },

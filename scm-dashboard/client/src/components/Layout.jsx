@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { LayoutDashboard, FileText, PackageX, ShoppingBag, Camera, Truck, ListChecks, ScrollText, Users, BookOpen, LogOut, Menu, X, FileSpreadsheet, KeyRound } from 'lucide-react';
+import { LayoutDashboard, FileText, PackageX, ShoppingBag, Camera, Truck, ListChecks, ScrollText, Users, BookOpen, LogOut, Menu, X, FileSpreadsheet, KeyRound, Ruler } from 'lucide-react';
 import { ENTITY_KEYS, ENTITIES, ROLE_LABELS } from '@shared/schema.js';
 import { useApp } from '../lib/store.jsx';
 import { ROUTES } from '../lib/routes.js';
@@ -46,6 +46,8 @@ export default function Layout() {
             </NavLink>
           );
         })}
+        <p className="px-3 pt-4 pb-1 text-[10px] uppercase tracking-wider text-neutral-500">Storefronts</p>
+        <NavLink to="/size-charts" className={link}><Ruler size={17} /> Size charts</NavLink>
         <p className="px-3 pt-4 pb-1 text-[10px] uppercase tracking-wider text-neutral-500">Control</p>
         <NavLink to="/activity" className={link}><ScrollText size={17} /> Activity log</NavLink>
         <NavLink to="/playbook" className={link}><BookOpen size={17} /> SOP playbook</NavLink>
