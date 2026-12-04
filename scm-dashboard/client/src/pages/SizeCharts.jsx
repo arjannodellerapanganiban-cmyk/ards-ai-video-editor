@@ -59,7 +59,9 @@ function useSync(onDone) {
     return () => clearInterval(t);
   }, [running, toast]);
   const start = async (mode) => {
-    try { const r = await api.post('/api/sc/sync', { mode }); setJob(r.job); toast(mode === 'full' ? 'Full re-scan started. This takes about 10 minutes.' : 'Sync started'); } catch (e) { toast(e.message, 'red'); }
+    try { const r = await api.post('/api/sc/sync', { mode }); setJob(r.job); toast(mode === 'full' ? 'Full re-scan started. This takes about 10 minutes.' : 'Sync started'); } catch (e) {
+      if (e.status === 409) { const r = await api.get('/api/sc/sync').catch(() => null); if (r) setJob(r.job); toast('A scan is already running. Progress is shown above.'); } else toast(e.message, 'red');
+    }
   };
   return { job, running, start };
 }
