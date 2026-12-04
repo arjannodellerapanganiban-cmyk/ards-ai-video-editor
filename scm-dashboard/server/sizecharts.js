@@ -166,12 +166,18 @@ export function extractCharts(html, bodyHtml = '') {
 // ---------- Public fetching ----------
 const UA = 'Mozilla/5.0 (compatible; VitaNostraSizeChartMonitor/1.0; read-only)';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-async function get(url, { json = false, tries = 3 } = {}) {
+async function get(url, { json = false, tries = 6 } = {}) {
   let last;
   for (let i = 0; i < tries; i++) {
     try {
       const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: json ? 'application/json' : 'text/html' }, signal: AbortSignal.timeout(30000) });
-      if (res.status === 429 || res.status >= 500) { last = new Error(`HTTP ${res.status}`); await sleep(5000 * (i + 1)); continue; }
+      if (res.status === 429 || res.status >= 500) {
+        // The store asks us to slow down. Wait as long as it says (or longer), then try again.
+        const asked = Number(res.headers.get('retry-after'));
+        last = new Error(res.status === 429 ? 'The store is limiting requests (HTTP 429). Wait a few minutes and scan again' : `HTTP ${res.status}`);
+        await sleep(Math.min(120000, Math.max(Number.isFinite(asked) ? asked * 1000 : 0, 20000 * (i + 1))));
+        continue;
+      }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return json ? await res.json() : await res.text();
     } catch (e) { last = e; await sleep(1500 * (i + 1)); }
@@ -206,7 +212,7 @@ function productData(site, p) {
 let job = null; // in-memory progress of the running sync
 export const syncStatus = () => job;
 
-export async function runSync({ user, mode = 'changed', stores = STORE_SITES.map((s) => s.key), delayMs = 900 } = {}) {
+export async function runSync({ user, mode = 'changed', stores = STORE_SITES.map((s) => s.key), delayMs = 1500 } = {}) {
   if (job?.running) throw new HttpError(409, 'A sync is already running');
   const runId = Number(db.prepare('INSERT INTO sc_sync_runs (started_at, started_by, mode, status) VALUES (?,?,?,?)').run(nowUtc(), user?.username || 'system', mode, 'running').lastInsertRowid);
   job = { id: runId, running: true, mode, started_at: nowUtc(), stores: {} };
@@ -259,7 +265,7 @@ export async function runSync({ user, mode = 'changed', stores = STORE_SITES.map
       st.phase = 'done';
     } catch (e) {
       st.phase = 'failed';
-      st.error = `${e.cause?.code || e.cause?.message || e.message}`.slice(0, 160);
+      st.error = `${e.cause?.code || e.cause?.message || e.message}`.slice(0, 200);
       console.error(`Size chart sync failed for ${site.domain}:`, e.cause || e);
     }
   };
