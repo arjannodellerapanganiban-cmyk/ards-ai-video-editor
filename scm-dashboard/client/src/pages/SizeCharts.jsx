@@ -67,6 +67,15 @@ function useSync(onDone) {
 }
 
 function SyncProgress({ job }) {
+  const failed = !job?.running && Object.values(job?.stores || {}).filter((x) => x.phase === 'failed');
+  if (failed?.length) {
+    return (
+      <div className="card p-4 mb-4 border-red-200 bg-red-50/60 text-sm">
+        <p className="font-medium text-red-800 flex items-center gap-2"><AlertTriangle size={15} /> The last scan could not read {failed.map((x) => x.name).join(', ')}.</p>
+        <p className="text-xs text-red-800/80 mt-1">{failed[0].error ? `Reason: ${failed[0].error}. ` : ''}Check the internet connection of the computer running the dashboard, then click Full re-scan again. Nothing was changed in Shopify.</p>
+      </div>
+    );
+  }
   if (!job?.running) return null;
   return (
     <div className="card p-4 mb-4 border-brand-100 bg-brand-50/40">

@@ -259,7 +259,8 @@ export async function runSync({ user, mode = 'changed', stores = STORE_SITES.map
       st.phase = 'done';
     } catch (e) {
       st.phase = 'failed';
-      st.error = e.message;
+      st.error = `${e.cause?.code || e.cause?.message || e.message}`.slice(0, 160);
+      console.error(`Size chart sync failed for ${site.domain}:`, e.cause || e);
     }
   };
   const work = Promise.all(STORE_SITES.filter((s) => stores.includes(s.key)).map(doStore)).then(() => {
