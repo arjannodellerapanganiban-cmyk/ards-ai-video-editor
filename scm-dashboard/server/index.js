@@ -9,6 +9,7 @@ import { db, nowUtc, audit, hashPassword, verifyPassword, tx } from './db.js';
 import { ENTITIES, ENTITY_KEYS, ROLES, can, fieldOf } from '../shared/schema.js';
 import { HttpError, listRecords, createRecord, updateRecord, archiveRecord, restoreRecord, recordHistory, getRecord, auditRow } from './records.js';
 import { seedUsers, seedDemoData } from './seed.js';
+import { isUsadropExport, adaptUsadrop } from './usadrop.js';
 import { sizeChartRouter, seedDemoSupplierChart, startScheduler } from './sizecharts.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -153,13 +154,25 @@ function mapRow(entity, row) {
   return out;
 }
 app.post('/api/records/:entity/import', need('import'), entityParam, wrap((req, res) => {
-  const { rows = [], dryRun = false, fileName = null } = req.body || {};
-  if (!Array.isArray(rows) || rows.length > 5000) throw new HttpError(422, 'Provide up to 5000 rows');
+  const body = req.body || {};
+  const { dryRun = false, fileName = null } = body;
+  if (!Array.isArray(body.rows || []) || (body.rows || []).length > 5000) throw new HttpError(422, 'Provide up to 5000 rows');
   const entity = req.params.entity;
   const def = ENTITIES[entity];
+  let rows = body.rows || [];
   const headers = rows.length ? Object.keys(rows[0]) : [];
-  const mapped = new Set(headers.map((h) => mapRow(entity, { [h]: 'x' })).flatMap(Object.keys));
-  const unmatched = headers.filter((h) => !Object.keys(mapRow(entity, { [h]: 'x' })).length);
+  // USAdrop order exports are recognised and converted; rows already in an app record are skipped.
+  let format = null, ignoredBlank = 0, duplicates = 0, matchedLabels = null;
+  if (entity === 'quotations' && isUsadropExport(headers)) {
+    const a = adaptUsadrop(rows);
+    ignoredBlank = a.blank;
+    const have = new Set(db.prepare("SELECT data FROM records WHERE entity = 'quotations'").all().map((x) => { const d = JSON.parse(x.data); return `${d.order_number}|${d.product_name}|${d.sku || ''}`; }));
+    rows = a.rows.filter((r) => { const k = `${r.order_number}|${r.product_name}|${r.sku || ''}`; if (have.has(k)) { duplicates++; return false; } have.add(k); return true; });
+    format = 'USAdrop order export';
+    matchedLabels = ['Supplier (set to USAdrop)', 'Product name', 'Shopify order #', 'Store (from order prefix L / M / B)', 'SKU', 'Quoted cost', 'Approval status'];
+  }
+  const mapped = new Set(rows.map((r) => Object.keys(mapRow(entity, r))).flat());
+  const unmatched = format ? headers.filter((h) => !['Store', 'Order Number', 'Order Time', 'ProductName', 'ProductRealSku', 'QuotedPrice', 'Num'].includes(h)) : headers.filter((h) => !Object.keys(mapRow(entity, { [h]: 'x' })).length);
   const results = [];
   const run = () => rows.forEach((raw, i) => {
     const data = mapRow(entity, raw);
@@ -178,7 +191,8 @@ app.post('/api/records/:entity/import', need('import'), entityParam, wrap((req, 
     dryRun, total: rows.length, created: dryRun ? 0 : results.filter((r) => r.ok).length,
     valid: results.filter((r) => r.ok).length, errors: results.filter((r) => !r.ok && !r.skipped),
     skipped: results.filter((r) => r.skipped).length,
-    matchedColumns: [...mapped].map((k) => def.fields.find((f) => f.key === k)?.label), unmatchedColumns: unmatched,
+    matchedColumns: matchedLabels || [...mapped].map((k) => def.fields.find((f) => f.key === k)?.label), unmatchedColumns: unmatched,
+    format, duplicatesSkipped: duplicates, blankSkipped: ignoredBlank,
   });
 }));
 

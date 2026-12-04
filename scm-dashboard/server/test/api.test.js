@@ -146,3 +146,30 @@ test('export returns xlsx and csv; audit log is append-only', async () => {
   assert.throws(() => db.exec('DELETE FROM audit_log'), /append-only/);
   assert.throws(() => db.exec("UPDATE audit_log SET username = 'x'"), /append-only/);
 });
+
+test('USAdrop order export is converted to quotations without customer data, and not imported twice', async () => {
+  const editor = await login('editor');
+  const rows = [
+    { Store: 'x(Shopify)', 'Order Number': 'M-1', 'Order Time': '2026-12-03 10:00:00', 'Customer Name': 'Jane Secret', Country: 'NL', 'Tracking Number': 'T1', ProductName: 'Pull test', ProductRealSku: 'SKU1', QuotedPrice: 12.5, Num: 2 },
+    { Store: '', 'Order Number': '', 'Order Time': '', 'Customer Name': '', Country: '', 'Tracking Number': '', ProductName: 'Second line', ProductRealSku: '', QuotedPrice: 0, Num: 1 },
+    { Store: 'y(Shopify)', 'Order Number': 'L-7', 'Order Time': '2026-12-03 11:00:00', 'Customer Name': 'John Secret', Country: 'US', 'Tracking Number': '', ProductName: 'Dress test', ProductRealSku: '', QuotedPrice: 20, Num: 1 },
+  ];
+  const dry = await editor('POST', '/api/records/quotations/import', { rows, dryRun: true });
+  assert.equal(dry.body.valid, 3);
+  assert.match(dry.body.format, /USAdrop/);
+  const go = await editor('POST', '/api/records/quotations/import', { rows, fileName: 'orders.xlsx' });
+  assert.equal(go.body.created, 3);
+  const all = await editor('GET', '/api/records/quotations');
+  const a = all.body.find((r) => r.product_name === 'Pull test');
+  assert.equal(a.supplier, 'USAdrop');
+  assert.equal(a.store, 'Maison Vance');
+  assert.equal(a.quoted_cost, 12.5);
+  assert.equal(a.approval_status, 'Quote received');
+  const b = all.body.find((r) => r.product_name === 'Second line');
+  assert.equal(b.order_number, 'M-1', 'blank order number continues the previous order');
+  assert.equal(b.approval_status, 'Quote requested');
+  assert.equal(all.body.find((r) => r.product_name === 'Dress test').store, 'Lily Rose');
+  assert.ok(!JSON.stringify(all.body).includes('Secret'), 'customer names are never stored');
+  const again = await editor('POST', '/api/records/quotations/import', { rows, dryRun: true });
+  assert.equal(again.body.duplicatesSkipped, 3);
+});

@@ -70,6 +70,7 @@ export default function ImportDialog({ entity, open, onClose }) {
               <div className="rounded-lg bg-emerald-50 p-3"><div className="text-xl font-semibold tabular text-emerald-800">{preview.valid}</div><div className="text-xs text-ink-3">valid</div></div>
               <div className="rounded-lg bg-red-50 p-3"><div className="text-xl font-semibold tabular text-red-800">{preview.errors.length}</div><div className="text-xs text-ink-3">with errors</div></div>
             </div>
+            {preview.format && <p className="text-xs rounded-lg bg-brand-50 text-brand-900 px-3 py-2">Recognised a <strong>{preview.format}</strong>. Supplier is set to USAdrop, and customer details are ignored.{preview.duplicatesSkipped > 0 && ` ${preview.duplicatesSkipped} lines already in the tracker were skipped.`}{preview.blankSkipped > 0 && ` ${preview.blankSkipped} empty lines were skipped.`}</p>}
             <p className="text-xs text-ink-2"><CheckCircle2 size={13} className="inline -mt-0.5 text-emerald-700" /> Matched columns: {preview.matchedColumns.join(', ') || 'none'}</p>
             {preview.unmatchedColumns.length > 0 && <p className="text-xs text-ink-3">Ignored columns: {preview.unmatchedColumns.join(', ')}</p>}
             {preview.errors.length > 0 && (
