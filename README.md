@@ -75,6 +75,14 @@ To test on a phone, deploy `dist/` to any HTTPS static host, or run `npm run pre
 
 When a new version is deployed, the app shows an **Update** prompt instead of reloading on its own, so a sale in progress is never interrupted.
 
+## Deploying
+
+The app is static files in `dist/` and can go on any HTTPS static host.
+
+**GitHub Pages** (`.github/workflows/deploy.yml`): every push to `main` runs the tests, builds with `BASE_PATH=/<repo-name>/` and publishes to `https://<owner>.github.io/<repo-name>/`. One-time setup: *Settings → Pages → Source: GitHub Actions*. Pages needs a public repository, or a paid GitHub plan for a private one.
+
+**Netlify**: `public/_redirects` and `public/_headers` handle direct links and service-worker caching. Build with the default base path.
+
 ## Project structure
 
 ```
