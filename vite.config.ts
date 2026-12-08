@@ -7,7 +7,13 @@ import { readFileSync } from 'node:fs';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 
+// Hosts that serve the app from a sub-path (e.g. GitHub Pages project sites)
+// set BASE_PATH, such as "/repo-name/". Defaults to the site root.
+const rawBase = process.env.BASE_PATH ?? '/';
+const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+
 export default defineConfig({
+  base,
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
@@ -25,8 +31,8 @@ export default defineConfig({
         short_name: 'Sari POS',
         description: 'Offline-first point of sale and inventory for sari-sari stores',
         lang: 'en-PH',
-        start_url: '/',
-        scope: '/',
+        start_url: base,
+        scope: base,
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#f8fafc',
@@ -41,7 +47,7 @@ export default defineConfig({
       workbox: {
         // Precache the whole app shell so it loads with no network.
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
-        navigateFallback: '/index.html',
+        navigateFallback: `${base}index.html`,
         cleanupOutdatedCaches: true,
       },
       devOptions: {

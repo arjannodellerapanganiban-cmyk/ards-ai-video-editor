@@ -11,7 +11,7 @@ import { SettingsPage } from './pages/SettingsPage';
 export function App() {
   return (
     <DatabaseProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Routes>
           <Route element={<AppLayout />}>
             <Route index element={<DashboardPage />} />
